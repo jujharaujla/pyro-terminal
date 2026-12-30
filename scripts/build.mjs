@@ -1,0 +1,42 @@
+import { createHash } from 'node:crypto';
+import { lstatSync, readFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+process.chdir(fileURLToPath(new URL('..',import.meta.url)));
+
+const scripts=['commands','keypad','link','main','studio','usb'].map(name=>name+'.js');
+const styles=['style','workspace','info'].map(name=>name+'.css');
+const pages=['index.html','about.html','status.html'];
+const shared=['pyro.svg'];
+const bytes=name=>{
+  if (!lstatSync(name).isFile()) throw Error('Expected file '+name);
+  const content=readFileSync(name,'utf8');
+  if (content.includes('/'+'Users/') || content.includes('PRIVATE'+' KEY-----') ||
+      /gh[pousr]_[A-Za-z0-9]{30,}/.test(content)) throw Error('Unexpected release content '+name);
+  return content;
+};
+const contents=new Map([...scripts,...styles,...pages,...shared,'scripts/offline.js'].map(n=>[n,bytes(n)]));
+const digest=createHash('sha256');
+for (const [name,data] of contents) digest.update(name).update(data);
+const version=digest.digest('hex').slice(0,16);
+const folder='runtime/'+version+'/';
+const assets={};
+const write=(file,value)=>{
+  mkdirSync(dirname('dist/'+file),{recursive:true});
+  writeFileSync('dist/'+file,value);
+};
+const asset=(file,value)=>{
+  write(file,value);
+  assets[file]='sha256-'+createHash('sha256').update(value).digest('base64');
+};
+rmSync('dist',{force:true,recursive:true});
+for (const file of [...scripts,...styles]) asset(folder+file,contents.get(file));
+for (const file of shared) asset(file,contents.get(file));
+for (const file of pages) {
+  const html=contents.get(file).replace('<html lang="en">','<html lang="en" data-release="'+version+'">')
+    .replace(/(href|src)="\.\/([\w-]+\.(css|js))"/g,'$1="./'+folder+'$2"');
+  asset(file,html);
+}
+write('.nojekyll','');
+write('sw.js','const version='+JSON.stringify(version)+', assets='+JSON.stringify(assets)+';\n'+contents.get('scripts/offline.js'));
+console.log('Pyro '+version+' · '+Object.keys(assets).length+' static assets');

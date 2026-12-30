@@ -1,0 +1,17 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+coverage/
+.DS_Store
+*.log
+*.dmg
+*.rom
+*.tcc*
+*.tco*
+*.tct*
+*.img
+*.tns
+*.bin
+*.fbbackup
+Firebird-workspace*.json
