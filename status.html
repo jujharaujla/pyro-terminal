@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-release="5f8bb7855711376c">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#101214">
+  <title>What works today · Pyro</title>
+  <link rel="icon" href="./pyro.svg">
+  <link rel="stylesheet" href="./runtime/5f8bb7855711376c/style.css">
+  <link rel="stylesheet" href="./runtime/5f8bb7855711376c/info.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="./"><img src="./pyro.svg" alt="" width="24" height="24">Pyro</a>
+    <a href="./">← Terminal</a>
+    <a class="session" href="./about.html">About &amp; terms</a>
+  </header>
+  <main>
+    <header>
+      <span class="tag">Pyro 1.0 · Firebird Calculator 3.8</span>
+      <h1>What works today</h1>
+      <p>Firebird opens directly to a working calculator. Pyro adds a launcher, a presentation workspace and a controller. The built-in experience is a simulation. A complete one-to-one match with the CX II still needs work and testing on real hardware.</p>
+    </header>
+    <section>
+      <h2><mark>Working</mark> Browser calculator</h2>
+      <p><a href="./#calculator">Start the calculator</a> as Guest, or open a passphrase-protected local profile. Documents, unfinished entries and preferences stay in this browser.</p>
+      <h3>Checks you can repeat</h3>
+      <ul>
+        <li>On Home, choose Documents, press <kbd>5</kbd>, close Settings and press Enter. The highlighted item opens.</li>
+        <li>Press <kbd>A</kbd> on Home. Type <code>1/2+1/3</code> and press Enter. Auto displays a stacked 5/6. Use <kbd>Ctrl</kbd> + <kbd>Enter</kbd> for a decimal.</li>
+        <li>Press <kbd>B</kbd> on Home and graph <code>x^2</code>. Use <b>Menu → 5 → 1</b> to trace. Type <code>1/2</code> and press Enter to go to (0.5, 0.25). <kbd>Ctrl</kbd> + <kbd>T</kbd> shows the linked table.</li>
+        <li><b>Home → New</b> opens the application picker. Name a document with <kbd>Ctrl</kbd> + <kbd>S</kbd>, add a problem or page with <b>doc → 4</b>, and open the page sorter with <kbd>Ctrl</kbd> + <kbd>↑</kbd>.</li>
+      </ul>
+      <p>If a second tab owns the saved workspace, use the red warning bar. Export first. Close the other calculator tab, then choose <b>Save options → Save to Guest</b>. To bring an older JSON backup into this browser, choose <b>Settings → Storage → Import as copies</b>.</p>
+    </section>
+    <section>
+      <h2><mark>Working</mark> Studio and browser keypad</h2>
+      <p>Switch between the three apps without restarting the calculator. <a href="./#studio">Studio</a> has a large-screen layout, documents, local captures and a two-screen comparison. <a href="./#controller">Controller</a> sends keys to the built-in calculator. Pop out the keypad or pair from Help in the standalone app.</p>
+      <p>Studio is an independent workspace. TI’s Teacher Software, classroom network, assessment manager and licensed-CAS features are outside this release. For the licensed product, see <a href="https://education.ti.com/en/products/computer-software/ti-nspire-cx-premium-teacher-software">TI’s Teacher Software</a> and its <a href="https://education.ti.com/en/product-resources/eula/nspire-sw">license</a>.</p>
+    </section>
+    <section>
+      <h2><mark class="open">Partial</mark> Handheld fidelity</h2>
+      <p>The engine covers numeric arithmetic, bounded exact fractions, functions, statistics, graphing, geometry, spreadsheets, math boxes and selected program commands. Remaining differences include symbolic algebra, parts of the Catalog and menus, math editing, program compatibility, physical sensors and per-model behavior.</p>
+      <p>The browser renders its own menus on the calculator LCD. Compare against the <a href="https://education.ti.com/-/media/TI-Nspire_CXII-HH_Guidebook_EN.pdf">CX II guidebook</a>. A screenshot comparison and automated test do not certify device parity. Please check critical answers independently.</p>
+    </section>
+    <section>
+      <h2><mark class="wait">Hardware needed</mark> USB and genuine boot</h2>
+      <p><a href="./#usb">Handheld USB</a> opens a compatible device selected in the browser picker. The current connection tests use simulated USB devices. No key commands go to a physical handheld. Use <a href="https://nspireconnect.ti.com/nsc/">TI’s CX II Connect</a> for transfers.</p>
+      <p>Firebird’s ARM boot path has automated tests using test programs. A genuine TI-OS boot on the target CX II remains unverified. It requires a matching Boot1 image and prepared flash you have permission to use. An OS update alone cannot supply the missing boot image. See <a href="https://github.com/nspire-emus/firebird/wiki/First-Time-Setup">Firebird’s setup guide</a>.</p>
+      <p>For bug reports, include the browser, calculator mode, shortest sequence of keys, expected result and actual result. Remove identifying data. Do not attach installation files, ROMs, flash, private backups or licensed artwork.</p>
+    </section>
+  </main>
+  <footer>
+    <a href="./">Open the launcher</a>
+    <a href="https://github.com/jujharaujla/pyro-terminal">Source on GitHub ↗</a>
+  </footer>
+</body>
+</html>
