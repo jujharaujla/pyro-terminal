@@ -4,10 +4,10 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
 
-const scripts=['commands','keypad','link','main','studio','usb'].map(name=>name+'.js');
+const scripts=['commands','keypad','link','main','studio','compare','usb','wire','handheld'].map(name=>name+'.js');
 const styles=['style','workspace','info'].map(name=>name+'.css');
 const pages=['index.html','about.html','status.html'];
-const shared=['pyro.svg'];
+const shared=['pyro.svg','NOTICE.txt'];
 const bytes=name=>{
   if (!lstatSync(name).isFile()) throw Error('Expected file '+name);
   const content=readFileSync(name,'utf8');

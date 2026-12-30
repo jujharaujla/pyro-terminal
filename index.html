@@ -26,7 +26,7 @@
     <article class="terminal" aria-label="App launcher">
       <div class="shell-bar">
         <span class="term-icon" aria-hidden="true">›_</span><span>pyro — launcher</span>
-        <span id="session-tag">v1.0</span>
+        <span id="session-tag">v1.1</span>
       </div>
       <div class="console">
         <h1><img src="./pyro.svg" alt="" width="64" height="64">
@@ -75,8 +75,11 @@
         <div id="waiting" role="status">Opening Firebird…</div>
       </section>
       <aside id="album" aria-label="Screen captures" hidden>
-        <header><h2>Screens</h2><span id="count">0 / 8</span></header>
-        <p id="hint">Select Pin screen to keep a snapshot of this LCD beside your work. Screens last until you reload.</p>
+        <header><h2>Screens</h2><span id="count">0 / 8</span>
+          <button id="load-screen" title="Load a local 4:3 LCD capture to compare">Load PNG</button>
+          <input type="file" hidden id="screen-file" accept="image/png" aria-label="Reference screen">
+        </header>
+        <p id="hint">Pin this screen or load a 4:3 PNG to compare two LCDs. Screens stay in this tab until you reload.</p>
         <div id="photos"></div>
         <div class="album-foot"><button id="compare" disabled>Compare</button><button id="empty" disabled>Clear</button></div>
       </aside>
@@ -96,11 +99,37 @@
           <div id="history"><div role="status" id="key-tape">No keys yet</div><button id="clear-tape">Clear</button></div>
         </div>
         <div id="physical" hidden>
-          <h2>Connect a handheld</h2>
-          <p>Plug your calculator into this computer using a USB data cable. Close any other app using it, then choose the handheld in the browser.</p>
+          <h2>Handheld USB <span>Experimental</span></h2>
+          <p id="usb-how">Plug your calculator into this computer using a USB data cable. Close any other app using it, then choose the handheld in the browser.</p>
           <div id="usb-status" role="status">Checking browser support…</div>
           <div class="usb-actions"><button id="connect">Choose device</button><button id="disconnect" hidden>Disconnect</button></div>
-          <p>This checks the USB connection. Keys here target the browser calculator only. For file transfers and screen capture, disconnect and open TI’s app.</p>
+          <p id="usb-note">The picker checks the connection. Extra controls are experimental and require a CX II running its normal OS.</p>
+          <section id="device-panel" aria-label="CX II tools" hidden>
+            <div id="usb-consent">
+              <p>Start a new USB session to read OS and storage details. This restarts the USB connection. Save your work first.</p>
+              <button id="usb-start">Start CX II session</button>
+            </div>
+            <section id="usb-live" hidden>
+              <div id="device-details"></div>
+              <div class="usb-actions"><button id="usb-screen">Capture LCD</button><button id="usb-save" disabled>Save PNG</button></div>
+              <div id="usb-picture" hidden>
+                <canvas id="real-screen" width="320" height="240" role="img" aria-label="Last LCD capture from physical calculator"></canvas>
+                <p id="usb-time"></p>
+                <button id="usb-pin">Pin to Studio</button>
+              </div>
+              <label class="usb-toggle"><input type="checkbox" id="enable-keys"> Allow manual keys on this handheld</label>
+              <p id="usb-caution">Each tap presses a key on the real device. Check the handheld before pressing Enter. There is no automatic playback.</p>
+              <div id="manual" hidden>
+                <label class="usb-toggle"><input type="checkbox" id="refresh-screen"> Refresh LCD after each tap</label>
+                <div id="real-pad" role="group" aria-label="Physical calculator keys"></div>
+                <details id="more-real-keys">
+                  <summary>Letters and more math keys</summary>
+                  <div id="real-extra" role="group" aria-label="More physical calculator keys"></div>
+                </details>
+              </div>
+            </section>
+          </section>
+          <p id="usb-handoff">For file transfers, disconnect here and use TI’s app.</p>
           <a href="https://nspireconnect.ti.com/nsc/" target="_blank" rel="noopener">Open CX II Connect ↗</a>
         </div>
       </section>

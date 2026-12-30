@@ -20,11 +20,25 @@ The Pyro logo returns to the prompt. Try `help`, `status`, `clear`, `progress` o
 3. Click an image to review it or download a PNG. Close the review with Escape. **Present** enlarges the live display. **Pop out** in Controller can drive it from another window.
 4. Studio’s **New** creates a document with an application picker. **Save** names a draft and keeps it locally. The **Mac files** option opens Firebird’s local importer for supported display resources that you have permission to use.
 
+Use **Load PNG** to add a local LCD capture (4:3, 320 to 3840 pixels wide, 8 MiB maximum). Choose two screen labels, then open **Compare**. Drag the **Wipe** divider to check alignment. **Difference** marks changed pixels in amber after scaling both captures to 320 × 240. Color depth and antialiasing affect this number. A pixel count alone cannot prove parity.
+
 ## Scope
 
 Pyro and [Firebird Calculator](https://github.com/jujharaujla/firebird-calculator) have independent releases. The simulator's built-in ARM program and browser UI implement a subset of handheld behavior. The [progress report](./status.html) lists tested workflows and remaining differences. Studio is an independent application. Neither project distributes TI’s desktop software, ROM, operating system, activation data or installer artwork.
 
-The USB picker filters TI-Nspire product IDs using [n-link](https://github.com/lights0123/n-link) and [libnspire-rs](https://github.com/lights0123/libnspire-rs) as references. The connection check opens and closes the chosen device without issuing transfer commands. Physical hardware verification is pending. Use [TI’s CX II Connect](https://nspireconnect.ti.com/nsc/) for transfers after disconnecting here.
+The USB picker filters TI-Nspire product IDs using [n-link](https://github.com/lights0123/n-link) and [libnspire-rs](https://github.com/lights0123/libnspire-rs) as references. The connection check opens and closes the chosen device without sending any keys. After choosing a CX II, **Start CX II session** selects configuration 1, restarts the USB connection and exchanges NNSE and NavNet packets. The calculator must be running its normal OS. Device information, screen capture and individual keys have been tested with simulated devices. Physical testing is pending. Disconnect before opening [TI’s CX II Connect](https://nspireconnect.ti.com/nsc/) for transfers.
+
+On the browser keypad, **ABC** reveals the remaining letters, exponent and symbol keys. On the handheld panel, **Letters and more math keys** expands the individual controls for letters, powers, trigonometry and related symbols. Key behavior can vary by handheld.
+
+**Capture LCD** reads a 320 × 240 RGB565 image. You can save a PNG or pin it to Studio. Manual keys are off by default and turn off when you leave the tab. When enabled, each deliberate tap sends one key, with a pause between presses. The panel rejects an overlapping press and never automatically repeats a key event. Check the physical screen before confirming anything. **Refresh LCD after each tap** adds a screenshot request after each key. Disconnect clears the unpinned image.
+
+The client uses the [protocol documented by MattFor](https://github.com/MattFor/nspire-driver/blob/a909701d76f0012313a8f609a84ad7df7a89f189/docs/protocol.md) and [published key codes](https://github.com/MattFor/nspire-driver/blob/a909701d76f0012313a8f609a84ad7df7a89f189/crates/nspire-link/src/keys.rs). See [NOTICE.txt](./NOTICE.txt). The app has no arbitrary USB command console, installation or file-management routines.
+
+## Offline
+
+[Download the two-app offline kit](https://jujharaujla.github.io/pyro-terminal/pyro-offline.zip) for a computer with Node.js 20 or newer. Extract the entire folder, run `node start.mjs` in it and open the local URL it prints. The loopback server and both sites work without installing dependencies. With the same browser, profile, hostname and port, you can come back to your saved documents. Saves are separate from the hosted site. For just the calculator, [download the standalone ZIP](https://jujharaujla.github.io/firebird-calculator/firebird-offline.zip) and open the extracted index.html.
+
+To package a kit from reviewed release files, run `npm run kit` with Python 3.10 or later, Git, Node and the Firebird release described below. The script checks static files against the two service-worker manifests and includes the calculator's source archive, Pyro source, GPL and notices. It writes `kit/pyro-offline.zip` separately from the site build. Copy it alongside dist/index.html when deploying a release.
 
 ## Development
 
@@ -40,6 +54,13 @@ Open [localhost](http://127.0.0.1:8791/pyro-terminal/). The server listens on lo
 ```sh
 npx playwright install chromium firefox webkit
 npm run verify
+```
+
+To add an independent simulated CX II with Rust and Cargo installed, run the following locally. The development helper wraps the in-memory nspire-sim implementation. It tests CX II, CAS, T and T CAS profiles through the browser client's transport. The browser integration uses only loopback origins. The Rust helper and simulator stay out of the website.
+
+```sh
+npm run test:sim
+PYRO_SIM=1 npm run test:e2e -- tests/paired-device.spec.js
 ```
 
 To test against an already deployed site, set `PYRO_URL` to the complete HTTPS or localhost URL including the final slash. Set `PW_CHANNEL=chrome` to use installed Chrome. The tests use simulated USB devices and fresh browser profiles. Never include personal files in a fixture.

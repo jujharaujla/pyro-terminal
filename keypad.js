@@ -1,12 +1,13 @@
 const arrows={ArrowLeft:'←',ArrowRight:'→',ArrowDown:'↓',ArrowUp:'↑'};
 const labels={...arrows,Home:'Home',Escape:'esc',Backspace:'del',scratch:'Scratch',menu:'menu',doc:'doc',
-  Enter:'enter',Return:'enter',select:'OK','*':'×','/':'÷','-':'−',square:'x²',pi:'π',neg:'(−)',template:'▢/▢',
-  Control:'ctrl',Shift:'shift',trig:'trig',Tab:'tab',catalog:'book',var:'var',' ':'space'};
+  Enter:'enter',select:'OK','*':'×','/':'÷','-':'−',square:'x²',pi:'π',neg:'(−)',template:'▢/▢',
+  Control:'ctrl',Shift:'shift',trig:'trig',Tab:'tab',catalog:'book',var:'var',' ':'space',
+  exp:'eˣ',ten:'10ˣ',symbols:'?!',flag:'∞β°',Return:'↵'};
 const groups=[
   ['nav',['Home','ArrowUp','scratch','Escape','doc','ArrowLeft','select','ArrowRight','Tab','menu','Control','ArrowDown','Shift','var','Backspace']],
   ['num',['trig','square','^','template','catalog','7','8','9','(',')','4','5','6','*','/','1','2','3','+','-','0','.','neg','pi','Enter']],
   ['letters',['x','y','z','t','=','alphabet']],
-  ['alpha',[...'abcdefghijklmnopqrsuvw',',',' ']]
+  ['alpha',['exp','ten','EE','symbols','flag','Return',...'abcdefghijklmnopqrsuvw',',',' ']]
 ];
 const aliases={F1:'Home',F2:'scratch',F3:'doc',F4:'menu',F5:'catalog',F6:'var',Delete:'Backspace','×':'*','÷':'/','−':'-','π':'pi'};
 const match=/^[a-z0-9 +*/().,=\-:^_!?<>]$/i;
@@ -50,7 +51,14 @@ export function keypad({send,feedback}) {
       const b=document.createElement('button');
       b.type='button'; b.dataset.key=k;
       b.textContent=k==='alphabet'?'ABC':labels[k]||k;
-      if (k==='alphabet') b.setAttribute('aria-expanded','false');
+      if (k==='alphabet') {
+        b.setAttribute('aria-expanded','false');
+        b.setAttribute('aria-controls','alpha');
+        b.title='Letters and more math keys';
+      }
+      if (k==='flag') b.setAttribute('aria-label','Constants and symbols');
+      if (k==='symbols') b.setAttribute('aria-label','Punctuation');
+      if (k==='Return') b.setAttribute('aria-label','Return');
       if (arrows[k]) b.setAttribute('aria-label',k.replace('Arrow','Move '));
       if (/^\d$/.test(k)) b.className='number';
       b.onclick=e=>{if(e.detail>0)b.blur();key(k);};

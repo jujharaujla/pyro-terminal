@@ -81,6 +81,21 @@ test('screen pinning needs explicit consent, can compare and remove local images
   await p.locator('#lightbox').getByRole('button',{name:'Remove all',exact:true}).click();
   await expect(p.locator('.thumb')).toHaveCount(0);
 });
+test('ABC panel exposes all handheld letter and math keys',async({page:p})=>{
+  await launch(p);
+  await key(p,'alphabet','a');
+  await expect(p.locator('#alpha')).toBeVisible();
+  const names=await p.locator('#keys button[data-key]').evaluateAll(bs=>bs.map(b=>b.dataset.key));
+  expect(new Set(names).size).toBe(names.length);
+  for (const name of [...'abcdefghijklmnopqrstuvwxyz','EE','symbols','exp','ten','Return','flag',',',' '])
+    expect(names).toContain(name);
+  await key(p,'1','EE','2','Return');
+  await expect(screen(p,'output').last()).toHaveText('100');
+  await key(p,'symbols');
+  await expect(screen(p,'[data-menu=symbols]')).toBeVisible();
+  await key(p,'Escape','flag');
+  await expect(screen(p,'[data-menu=flag]')).toBeVisible();
+});
 test('detached window sends keys and cannot type into a sensitive form',async({page:p})=>{
   await launch(p);
   const opened=p.waitForEvent('popup');

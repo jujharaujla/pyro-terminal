@@ -6,9 +6,11 @@ import { extname,join,resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root=fileURLToPath(new URL('..',import.meta.url));
-const app=process.argv.includes('--dist')?join(root,'dist'):root;
-const firebird=resolve(process.env.FIREBIRD_ROOT||join(root,'../ti-nspire-browser/dist'));
+const kit=process.argv.includes('--offline-kit');
+const app=kit?join(root,'pyro-terminal'):process.argv.includes('--dist')?join(root,'dist'):root;
+const firebird=kit?join(root,'firebird-calculator'):resolve(process.env.FIREBIRD_ROOT||join(root,'../ti-nspire-browser/dist'));
 const port=Number(process.env.PYRO_PORT??8791);
+if (!Number.isInteger(port)||port<1||port>65535) throw Error('Use a PYRO_PORT between 1 and 65535.');
 const types={'.js':'text/javascript','.html':'text/html','.css':'text/css','.svg':'image/svg+xml',
   '.webmanifest':'application/manifest+json','.txt':'text/plain','.png':'image/png','.woff2':'font/woff2',
   '.wasm':'application/wasm','.gz':'application/gzip','.zip':'application/zip','.bin':'application/octet-stream'};
@@ -33,6 +35,8 @@ const server=createServer((req,res)=>{
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('Content-Security-Policy',"default-src 'self'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; frame-ancestors 'self'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'");
   res.setHeader('Cache-Control','no-cache');
+  const host=req.headers.host?.toLowerCase();
+  if (!['127.0.0.1:'+port,'localhost:'+port].includes(host)) return res.writeHead(403).end();
   if (!['GET','HEAD'].includes(req.method)) return res.writeHead(405,{Allow:'GET, HEAD'}).end();
   let path=req.url.split('?')[0];
   if (path==='/'||path==='/pyro-terminal') return res.writeHead(302,{Location:'/pyro-terminal/'}).end();
@@ -43,4 +47,8 @@ const server=createServer((req,res)=>{
   if (req.method==='HEAD') return res.end();
   createReadStream(file).on('error',()=>res.destroy()).pipe(res);
 });
-server.listen(port,'127.0.0.1',()=>console.log('Pyro ready at http://127.0.0.1:'+port+'/pyro-terminal/'));
+server.on('error',error=>{
+  console.error(error.code==='EADDRINUSE'?'Port '+port+' is already in use. Close another copy of Pyro or set PYRO_PORT.':error.message);
+  process.exitCode=1;
+});
+server.listen(port,'127.0.0.1',()=>console.log('Pyro ready at http://127.0.0.1:'+port+'/pyro-terminal/\nPress Ctrl+C to stop.'));

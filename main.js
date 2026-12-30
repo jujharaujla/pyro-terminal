@@ -35,7 +35,9 @@ const send=data=>link.send(data);
 const album=studio(send,feedback);
 const link=openLink({remote,feedback,change,capture:album.capture,detach:$('detach')});
 const keyboard=keypad({send,feedback});
-const usb=usbController();
+const usb=usbController(navigator.usb,(image)=>{
+  if (album.capture(image,'Handheld')) feedback('Handheld screen pinned. Open Studio to compare it.');
+});
 const shell=terminal({boot:$('boot'),connected:()=>link.state?.on});
 const labels={home:'Terminal',calculator:'Calculator',studio:'Studio',controller:'Controller',usb:'USB',remote:'Keypad'};
 function route() {
@@ -45,7 +47,7 @@ function route() {
   const next=remote?'remote':routes.includes(choice)?choice:'home';
   if (page===next) return;
   if (page==='usb') usb.release();
-  if (page==='controller' && next==='home') link.disconnect();
+  if (next==='usb' || next==='home') link.disconnect();
   if (page==='controller'||page==='remote') keyboard.reset();
   page=next;
   presenting=false;
@@ -103,7 +105,7 @@ addEventListener('hashchange',route);
 route();
 function network() {
   document.body.classList.toggle('offline',!navigator.onLine);
-  $('network').textContent=navigator.onLine?'Browser':'Offline';
+  $('network').textContent=navigator.onLine?'Online':'Offline';
 }
 network();
 addEventListener('offline',network);

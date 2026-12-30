@@ -37,7 +37,11 @@ test('USB is opt-in and filtered, handles unplugging and releases the device on 
   await expect(p.locator('#usb-status')).toContainText('No handheld');
   await p.locator('#connect').click();
   await p.locator('.brand').click();
-  expect(await p.evaluate(()=>window.calls)).toEqual([filters,'open',filters,'open','close',filters,'open','close']);
+  await expect.poll(()=>p.evaluate(()=>window.calls)).toEqual([
+    filters,'open','close', // unplug also releases any outstanding handle
+    filters,'open','close',
+    filters,'open','close',
+  ]);
 });
 test('USB cancellation returns control to the visitor',async({page:p})=>{
   await mock(p,true);

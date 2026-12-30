@@ -18,7 +18,7 @@
   </header>
   <main>
     <header>
-      <span class="tag">Pyro 1.0 · Firebird Calculator 3.8</span>
+      <span class="tag">Pyro 1.1 · Firebird Calculator 3.8</span>
       <h1>About &amp; terms</h1>
       <p>Pyro is an independent browser project for exploring mathematics with Firebird Calculator. It is not affiliated with or endorsed by Texas Instruments, the Firebird developers, TI-Planet or Ndless. Product and project names identify compatibility and belong to their owners.</p>
       <p>Effective December 30, 2026</p>
@@ -32,14 +32,15 @@
     </section>
     <section id="privacy">
       <h2>Privacy and local storage</h2>
-      <p>Pyro uses no advertising, analytics or cloud accounts. Typed commands, keypad history and pinned screens stay in this tab’s memory. The app sends calculator inputs to the attached calculator window or frame. A separate keypad receives connection status. Approving a pinned screen shares an image of the visible LCD with this Studio session. Clear the gallery before handing over a shared device. Downloaded screenshots may show private information.</p>
+      <p>Pyro uses no advertising, analytics or cloud accounts. Typed commands, keypad history and pinned screens stay in this tab’s memory. The app sends calculator inputs to the attached calculator window or frame. A separate keypad receives connection status. Approving a pinned screen shares an image of the visible LCD with this Studio session. Load PNG decodes a local reference capture in this tab. Pyro keeps a new copy of the visible pixels in memory, strips metadata, and does not upload the file. Clear the gallery before handing over a shared device. Downloaded screenshots may show private information.</p>
       <p>The browser may cache site files for offline use. Firebird stores calculator work and optional profile settings in the same browser. Other pages on the same origin can share access to that storage. Read its <a href="../firebird-calculator/privacy.html">privacy and cookie details</a>. Save backups regularly. Exports are unencrypted.</p>
-      <p>Choosing a USB device opens the browser’s permission dialog. You decide which compatible calculator to select. Disconnect closes the connection. The browser may retain a permission grant until you revoke it in site settings. Pyro does not upload device identifiers or run USB requests on page load.</p>
+      <p>Choosing a USB device opens the browser’s permission dialog. You decide which compatible calculator to select. Starting a CX II session restarts the USB connection, exchanges protocol and time information, and reads device details. Pyro discards device identifiers. Capture LCD reads the visible screen. A separate checkbox allows individual key presses, which can change the connected calculator. Disable it before sharing the computer. Disconnect clears the current capture. Explicitly pinned pictures remain in Studio until you remove them or reload. Disconnect closes the connection. The browser may retain a permission grant until you revoke it in site settings. Pyro does not upload device identifiers or run USB requests on page load.</p>
       <p>GitHub Pages hosts this site and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">records visitor IP addresses for security</a>. Third-party links open other services with their own privacy practices.</p>
     </section>
     <section>
       <h2>Credits and source</h2>
       <p><a href="https://github.com/jujharaujla/pyro-terminal">Pyro source and tests</a> are available under the <a href="https://github.com/jujharaujla/pyro-terminal/blob/main/LICENSE">GNU GPL version 3</a>. The calculator is a separate modified version of <a href="https://github.com/nspire-emus/firebird">Firebird</a>. Its <a href="../firebird-calculator/licenses.html">licenses, credits and corresponding source</a> are available with the calculator.</p>
+      <p>The experimental CX II tools follow the <a href="https://github.com/MattFor/nspire-driver/blob/a909701d76f0012313a8f609a84ad7df7a89f189/docs/protocol.md">nspire-driver protocol reference</a>. We test against MattFor’s independent nspire-sim device simulator. See the <a href="./NOTICE.txt">attribution and MIT license</a>.</p>
       <p>Thanks to the authors of <a href="https://github.com/lights0123/n-link">n-link</a> and <a href="https://github.com/lights0123/libnspire-rs">libnspire-rs</a> for documenting the device IDs used in the USB picker. TI-Planet and the <a href="https://ndless.me/">Ndless community</a> are independent community resources.</p>
       <p><a href="https://github.com/jujharaujla/pyro-terminal/issues">Report a problem or attribution concern</a> with links and a description. Issues are public. Keep personal information, credentials and proprietary files out of reports.</p>
     </section>
