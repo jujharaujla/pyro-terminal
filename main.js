@@ -1,3 +1,4 @@
+import {desktop,preferences,sessionApps} from './desktop.js';
 import {terminal} from './commands.js';
 import {openLink} from './link.js';
 import {usbController} from './usb.js';
@@ -7,7 +8,14 @@ import {studio} from './studio.js';
 const $=id=>document.getElementById(id);
 const first=location.hash.slice(1),remote=first==='remote';
 const routes=['home','calculator','studio','controller','usb'];
-let page,view,presenting=false,timer;
+let page,view,presenting=false,timer,focusPending=false;
+function focusCalculator() {
+  if (!focusPending || !link.state?.on || link.state.dialog) return;
+  focusPending=false;
+  if (!['calculator','studio'].includes(page) || system?.enabled && system.active!=='session' ||
+      document.activeElement?.closest('input,textarea,select,dialog,.pop')) return;
+  link.focus();
+}
 const nav=document.querySelector('.links');
 function feedback(message) {
   clearTimeout(timer);
@@ -29,24 +37,86 @@ function change(state) {
   $('pad').dataset.state=ready?'ready':'wait';
   $('detach').disabled=!state || state.personal;
   if (!state) view=undefined;
-  else syncView();
+  else {
+    syncView();
+    focusCalculator();
+    if (pending && state.on && !state.dialog) {
+      const task=pending;
+      pending=null;
+      clearTimeout(toolTimer);
+      if (!$('workspace').hidden) sendAction(task);
+    }
+  }
 }
 const send=data=>link.send(data);
 const album=studio(send,feedback);
-const link=openLink({remote,feedback,change,capture:album.capture,detach:$('detach')});
+const link=openLink({remote,feedback,change,windowKey:key=>system?.windowKey(key),capture:album.capture,detach:$('detach')});
 const keyboard=keypad({send,feedback});
 const usb=usbController(navigator.usb,(image)=>{
   if (album.capture(image,'Handheld')) feedback('Handheld screen pinned. Open Studio to compare it.');
 });
-const shell=terminal({boot:$('boot'),connected:()=>link.state?.on});
-const labels={home:'Terminal',calculator:'Calculator',studio:'Studio',controller:'Controller',usb:'USB',remote:'Keypad'};
-function route() {
-  const choice=location.hash.slice(1);
-  if (remote && choice!=='remote') { location.reload();return; }
-  if (!remote && choice==='remote') {location.reload();return;}
-  const next=remote?'remote':routes.includes(choice)?choice:'home';
-  if (page===next) return;
+const prefs=(()=>{try{return preferences(localStorage);}catch{return preferences();}})();
+let pending,toolTimer;
+function release() {
   if (page==='usb') usb.release();
+  keyboard.reset();
+  link.disconnect();
+}
+const system=remote?null:desktop({
+  launch,classic:mode=>navigate(mode),tool:openTool,example,game:title=>action({type:'game',title}),release,preferences:prefs,
+  save:(key,value)=>{try{localStorage.setItem(key,value);return true;}catch{return false;}},
+});
+const shell=terminal({boot:$('boot'),connected:()=>link.state?.on,launch,
+  active:()=>!$('home').hidden&&(!system?.enabled||system.visibleTerminal())});
+const labels={home:'Terminal',calculator:'Calculator',studio:'Studio',controller:'Controller',usb:'USB',remote:'Keypad'};
+function navigate(path) {
+  if (location.hash!=='#'+path) history.pushState(null,'','#'+path);
+  route();
+}
+function launch(id) {
+  if (id==='desktop'||id==='home'&&!system?.enabled||sessionApps.includes(id)&&!system?.enabled) return navigate(id);
+  if (id==='terminal'&&!system?.enabled) return navigate('home');
+  navigate('desktop/'+(id==='home'?'terminal':id));
+}
+function example(text,graph) {
+  action({type:'example',text,graph});
+}
+function openTool(tool) {
+  action({type:'tool',tool});
+}
+async function sendAction(data) {
+  const ok=await send(data);
+  if(ok && ['example','game'].includes(data.type) && system?.active==='session') link.focus();
+}
+function action(data) {
+  launch(['calculator','studio'].includes(page)?page:'calculator');
+  if (link.state?.on) return sendAction(data);
+  pending=data;clearTimeout(toolTimer);
+  toolTimer=setTimeout(()=>{
+    if (pending) system.toast('Calculator is still starting. Open the tool again when ready.');
+    pending=null;
+  },12000);
+}
+function route() {
+  let choice=location.hash.slice(1)||prefs.start;
+  if (remote !== (choice==='remote')) {location.reload();return;}
+  const inOS=!remote && !routes.includes(choice);
+  const id=choice.replace(/^desktop\//,'');
+  const wasOS=system?.enabled;
+  system?.setEnabled(inOS);
+  if (inOS && !sessionApps.includes(id)) {
+    if (!wasOS) {
+      if (page==='usb') release();
+      page='home';
+      document.body.dataset.page='home';
+      nav.hidden=true;
+    }
+    if (id==='desktop') system.open(id);
+    else system.open(['guide','notes','programs','files','boot','settings','terminal'].includes(id)?id:'terminal');
+    return;
+  }
+  const next=remote?'remote':inOS?id:choice;
+  if (page==='usb' && next!==page) usb.release();
   if (next==='usb' || next==='home') link.disconnect();
   if (page==='controller'||page==='remote') keyboard.reset();
   page=next;
@@ -57,8 +127,10 @@ function route() {
   document.title='Pyro · '+labels[page];
   const home=page==='home',control=['controller','usb','remote'].includes(page);
   nav.hidden=home||remote;
-  $('home').hidden=!home;
-  $('workspace').hidden=home;
+  if (!inOS) {
+    $('home').hidden=!home;
+    $('workspace').hidden=home;
+  }
   $('desk').hidden=$('album').hidden=page!=='studio';
   $('viewport').hidden=page==='usb'||remote;
   $('controls').hidden=!control;
@@ -75,6 +147,9 @@ function route() {
     link.load();
     syncView();
   }
+  if (inOS) system.open(page);
+  focusPending=['calculator','studio'].includes(page);
+  focusCalculator();
   if (document.activeElement?.closest('[hidden]')) document.activeElement.blur();
 }
 $('present').onclick=async()=>{
@@ -97,9 +172,8 @@ document.querySelector('[data-special=new]').onclick=()=>send({type:'key',key:'n
 for (const anchor of document.querySelectorAll('a[href^="#"]')) anchor.addEventListener('click',e=>{
   if (e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.defaultPrevented) return;
   e.preventDefault();
-  if (location.hash!==anchor.hash) history.pushState(null,'',anchor.hash);
   anchor.blur();
-  route();
+  launch(anchor.hash.slice(1));
 });
 addEventListener('hashchange',route);
 route();

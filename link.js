@@ -8,7 +8,7 @@ function local(win,which) {
   } catch {return false;}
 }
 
-export function openLink({remote,change,feedback,capture,detach}) {
+export function openLink({remote,change,feedback,capture,detach,windowKey}) {
   let frame=null,port,seq=0,state=null,timeout,peer,peerChannel,checking,remoteCheck;
   const requests=new Map();
   function finish(id,ok=false) {
@@ -52,6 +52,8 @@ export function openLink({remote,change,feedback,capture,detach}) {
         change(state);
         peerChannel?.postMessage({...state,dialog:!!state.dialog});
         if (state.personal && peer) disconnect();
+      } else if (data.type==='window' && !remote) {
+        windowKey(data.key);
       } else if (data.type==='screen' && !remote && data.image instanceof Blob && data.image.type==='image/png') {
         capture(data.image);
       } else if (data.type==='bye') {
@@ -141,5 +143,6 @@ export function openLink({remote,change,feedback,capture,detach}) {
   }
   window.addEventListener('pagehide',offline);
   window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
-  return {load,send,disconnect,get state(){return state;}};
+  function focus(){frame?.contentWindow?.focus();}
+  return {load,send,disconnect,focus,get state(){return state;}};
 }

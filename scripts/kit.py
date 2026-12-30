@@ -26,7 +26,9 @@ def add(file, data):
 def site(folder, prefix, manifest):
     for path, expected in manifest.items():
         parts = path.split("/")
-        if not re.fullmatch(r"[\w./-]+\.(js|css|html|png|svg|woff2|txt|webmanifest|wasm|bin)", path) or \
+        if path == "pyro-samples.zip" and prefix == "pyro-terminal":
+            pass
+        elif not re.fullmatch(r"[\w./-]+\.(js|css|html|png|svg|woff2|txt|webmanifest|wasm|bin)", path) or \
                 any(p.startswith(".") or not p for p in parts) or \
                 (path.endswith(".bin") and parts[-1] != "calculator.bin"):
             raise ValueError("Unexpected manifest path " + path)
@@ -53,7 +55,7 @@ for name in ("firebird-source.tar.gz", "firebird-offline.zip"):
 # user imports, application state and all development dependencies.
 paths = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
 for path in filter(None, paths):
-    if path in (".gitignore", ".nojekyll"):
+    if path in (".gitignore", ".nojekyll", "pyro-samples.zip"):
         continue
     if (not re.fullmatch(r"(?:(?:scripts|tests|tests/handheld-sim|tests/handheld-sim/src)/)?"
                          r"(?:LICENSE|[\w.-]+\.(?:m?js|css|html|svg|py|md|rs|toml|lock|json|txt))", path)
@@ -93,6 +95,7 @@ External links and source repositories may require an Internet connection.
 
 Sources and notices
   source/pyro-terminal/README.md, LICENSE and NOTICE.txt
+  pyro-terminal/pyro-samples.zip (native games and their sources)
   firebird-calculator/firebird-source.tar.gz
   firebird-calculator/licenses.html and licenses/
 """.encode())

@@ -1,13 +1,15 @@
 import {test,expect} from '@playwright/test';
 test('published pages, terms, source and progress are reachable',async({page:p,request})=>{
   await p.goto('./');
+  await p.locator('[data-popup=help-menu]').click();
   for(const file of ['about.html','status.html']) {
     const href='./'+file;
-    await expect(p.locator('a[href="'+href+'"]')).toBeVisible();
+    await expect(p.locator('#help-menu a[href="'+href+'"]')).toBeVisible();
     const response=await request.get(href);
     expect(response.status()).toBe(200);
     expect(await response.text()).toContain('Pyro');
   }
+  await p.keyboard.press('Escape');
   await p.locator('#prompt').fill('status');await p.keyboard.press('Enter');
   await expect(p.locator('#log')).toContainText('WebUSB');
   await p.keyboard.type('clear');await p.keyboard.press('Enter');

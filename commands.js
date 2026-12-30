@@ -1,6 +1,7 @@
 const apps=new Map(Object.entries({
   '1':'calculator','2':'studio','3':'controller',calculator:'calculator',calc:'calculator',
-  firebird:'calculator',studio:'studio',mac:'studio',desktop:'studio',controller:'controller',
+  firebird:'calculator',studio:'studio',mac:'studio',desktop:'desktop',terminal:'terminal',files:'files',notes:'notes',settings:'settings',
+  programs:'programs',examples:'programs',boot:'boot',readme:'guide',controller:'controller',
   control:'controller',usb:'usb',handheld:'usb',
 }));
 const help=new Set(['help','?','status','clear','about','credits','source','progress','privacy']);
@@ -11,7 +12,7 @@ export function parse(input) {
   if (help.has(text)) return {command:text};
   return {error:'Unknown command. Type help for the list.'};
 }
-export function terminal({boot,connected}) {
+export function terminal({boot,connected,launch,active}) {
   const $=id=>document.getElementById(id);
   const log=$('log'),form=$('command'),input=$('prompt');
   const choices=[...document.querySelectorAll('#apps a')];
@@ -40,17 +41,17 @@ export function terminal({boot,connected}) {
   }
   function run(raw) {
     const value=raw.trim();
-    if (!value) { location.hash=choices[current].hash;return; }
+    if (!value) { launch(choices[current].hash.slice(1));return; }
     const {app,command,error}=parse(value);
     input.value='';
-    if (app) { location.hash=app; return; }
+    if (app) { launch(app); return; }
     if (error) return print('?',error); // Do not store accidental pastes.
     if (command==='clear') { history=[];index=0;print();return; }
     history=history.slice(-19).concat(command);
     index=history.length;
     switch (command) {
       case 'help':case '?':
-        return print(command,'1  calc       Open the handheld\n2  studio     Present and pin screens\n3  control    Type on a separate keypad\n   usb        Pair a physical handheld\n   status     Check this session\n   progress   See what works and what is missing\n   about · source · privacy · clear');
+        return print(command,'1  calc       Open the handheld\n2  studio     Present and pin screens\n3  control    Type on a separate keypad\n   usb        Pair a physical handheld\n   files · notes · programs\n   desktop · settings · boot\n   status     Check this session\n   progress   See what works and what is missing\n   about · source · privacy · clear');
       case 'status':
         return print(command,[connected()?'Calculator session open':boot.textContent,
           navigator.onLine?'Browser online':'Browser offline',
@@ -69,7 +70,7 @@ export function terminal({boot,connected}) {
     a.addEventListener('click',()=>select(i));
   });
   document.addEventListener('keydown',e=>{
-    if ($('home').hidden || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    if (!active() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     const editing=e.target===input;
     if (e.key==='Escape') {input.value='';input.blur();return;}
     if (['ArrowUp','ArrowDown'].includes(e.key)) {

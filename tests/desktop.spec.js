@@ -8,8 +8,8 @@ async function launch(p,path='controller',view='lcd') {
   await p.goto('./#'+path);
   await screen(p,'body[data-pane="'+view+'"]').waitFor();
 }
-test('arrows, Enter, typed commands and returning to the shell',async({page:p})=>{
-  await p.goto('./');
+test('classic launcher arrows, Enter, typed commands and returning to the shell',async({page:p})=>{
+  await p.goto('./#home');
   await expect(p.locator('#boot')).toContainText('3 apps');
   await expect(p.locator('iframe')).toHaveCount(0);
   await p.keyboard.press('ArrowDown');

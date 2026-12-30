@@ -4,8 +4,8 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
 
-const scripts=['commands','keypad','link','main','studio','compare','usb','wire','handheld'].map(name=>name+'.js');
-const styles=['style','workspace','info'].map(name=>name+'.css');
+const scripts=['commands','keypad','link','main','studio','compare','usb','wire','handheld','icons','landscape','windows','desktop','files','programs'].map(name=>name+'.js');
+const styles=['style','workspace','info','desktop'].map(name=>name+'.css');
 const pages=['index.html','about.html','status.html'];
 const shared=['pyro.svg','NOTICE.txt'];
 const bytes=name=>{
@@ -16,6 +16,9 @@ const bytes=name=>{
   return content;
 };
 const contents=new Map([...scripts,...styles,...pages,...shared,'scripts/offline.js'].map(n=>[n,bytes(n)]));
+const games='pyro-samples.zip';
+if(!lstatSync(games).isFile()) throw Error('Missing optional game download.');
+contents.set(games,readFileSync(games));
 const digest=createHash('sha256');
 for (const [name,data] of contents) digest.update(name).update(data);
 const version=digest.digest('hex').slice(0,16);
@@ -31,7 +34,7 @@ const asset=(file,value)=>{
 };
 rmSync('dist',{force:true,recursive:true});
 for (const file of [...scripts,...styles]) asset(folder+file,contents.get(file));
-for (const file of shared) asset(file,contents.get(file));
+for (const file of [...shared,games]) asset(file,contents.get(file));
 for (const file of pages) {
   const html=contents.get(file).replace('<html lang="en">','<html lang="en" data-release="'+version+'">')
     .replace(/(href|src)="\.\/([\w-]+\.(css|js))"/g,'$1="./'+folder+'$2"');
