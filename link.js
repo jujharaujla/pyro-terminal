@@ -1,14 +1,13 @@
 const protocol='firebird-link-v1';
-const paths=['/pyro-terminal/','/firebird-calculator/'];
+const paths=['/firebird-calculator/','/firebird-calculator/handheld/'];
 function local(win,which) {
   try {
     return win && !win.closed && location.origin!=='null' &&
-      win.location.origin===location.origin && paths.includes(win.location.pathname.replace(/index\.html$/,'')) &&
-      (which===undefined || win.location.pathname.startsWith(paths[which]));
+      win.location.origin===location.origin && (which===undefined?paths:[paths[which]]).includes(win.location.pathname.replace(/index\.html$/,''));
   } catch {return false;}
 }
 
-export function openLink({remote,change,feedback,capture,detach}) {
+export function openLink({remote,change,feedback,capture,detach,openStudio}) {
   let frame=null,port,seq=0,state=null,timeout,peer,peerChannel,checking,remoteCheck;
   const requests=new Map();
   function finish(id,ok=false) {
@@ -52,7 +51,8 @@ export function openLink({remote,change,feedback,capture,detach}) {
         change(state);
         peerChannel?.postMessage({...state,dialog:!!state.dialog});
         if (state.personal && peer) disconnect();
-      } else if (data.type==='screen' && !remote && data.image instanceof Blob && data.image.type==='image/png') {
+      } else if (data.type==='open-studio' && !remote) openStudio();
+      else if (data.type==='screen' && !remote && data.image instanceof Blob && data.image.type==='image/png') {
         capture(data.image);
       } else if (data.type==='bye') {
         offline();
@@ -62,18 +62,26 @@ export function openLink({remote,change,feedback,capture,detach}) {
     if (remote) remoteCheck=setInterval(()=>{if(!local(window.opener))offline();},1000);
   }
   function ready(other) {
-    const message={protocol,type:'pyro-ready'};
+    const message={protocol,type:'workspace-ready'};
     other.postMessage(message,location.origin);
   }
   function load() {
     if (remote || frame) return;
     frame=document.createElement('iframe');
-    frame.src='../firebird-calculator/?embed=pyro';
+    const url=new URL(location.href);
+    const view=url.searchParams.get('view');
+    const target=new URL('./handheld/?embed=firebird',url);
+    if(['mac','handheld','firebird'].includes(view)) {
+      target.searchParams.set('view',view);
+      url.searchParams.delete('view');
+      history.replaceState(null,'',url);
+    }
+    frame.src=target.href;
     frame.title='Firebird calculator';
     frame.allow='fullscreen';
     // The original calculator remains fully interactive without the optional bridge.
     timeout=setTimeout(()=>{
-      if (!port) feedback('No controller link. Open Calculator to finish an update, then reload Pyro.');
+      if (!port) feedback('No controller link. Open Calculator to finish an update, then reload Firebird.');
     },12000);
     document.getElementById('viewport').append(frame);
     frame.addEventListener('load',()=>{
@@ -114,7 +122,7 @@ export function openLink({remote,change,feedback,capture,detach}) {
   window.addEventListener('message',event=>{
     const {source,data,ports}=event;
     if (event.origin!==location.origin || data?.protocol!==protocol || !local(source)) return;
-    if (!remote && data.type==='pyro-ready' && peer && source===peer && !peerChannel &&
+    if (!remote && data.type==='workspace-ready' && peer && source===peer && !peerChannel &&
         local(peer,0) && peer.location.hash==='#remote') return detached(peer);
     if (remote ? source!==window.opener : source!==frame?.contentWindow || !local(source,1)) return;
     if (!remote && data.type==='firebird-ready') return ready(source);

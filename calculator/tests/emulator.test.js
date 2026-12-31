@@ -114,6 +114,11 @@ test('numeric graph tools find zeros, tangencies, intersections, extrema and def
   const near = (x,y) => assert.ok(Math.abs(x-y)<1e-6, x+' expected '+y);
   near((await graphTool('zero','x^2-2',0,2)).x,Math.SQRT2);
   near((await graphTool('zero','(x-1.42)^2',0,2)).x,1.42);
+  near((await graphTool('zero','(x+2.137)^2*(x-1.0001)^2',1,2)).x,1.0001);
+  near((await graphTool('zero','(x-1.9999)^2',1,2)).x,1.9999);
+  near((await graphTool('intersection','(x-1.0001)^2+1',1,2,'1')).x,1.0001);
+  await assert.rejects(graphTool('zero','(x-1.0001)^2',0,1),/No zero/);
+  await assert.rejects(graphTool('zero','x^2+1E-18',0,1),/No zero/);
   near((await graphTool('min','(x-1.37)^2+2',-8,8)).x,1.37);
   near((await graphTool('max','sin(x)',0,3)).x,Math.PI/2);
   near((await graphTool('intersection','x^2',1,4,'2x')).x,2);

@@ -4,6 +4,7 @@ import { escape } from './ui.js';
 import { pretty, format } from './workspace.js';
 
 export function numericAnswer(row,digits) {
+  if (typeof row.logical==='boolean')return String(row.logical);
   if (row.noSolution) return '"No solution found"';
   if (row.factor) return mathHTML(factorText(row.v));
   if (row.mixed&&row.exact) {
@@ -281,23 +282,79 @@ const commandCase=new Map(('nSolve linSolve polyRoots cPolyRoots nDerivative nIn
   'invBinom invBinomN approxFraction approxRational properFrac iPart fPart intDiv nCr nPr randInt randNorm randBin randMat randSamp '+
   'stdDevPop stdDevSamp varSamp varPop deltaList cumSum rowDim colDim rowSwap mRow mRowAdd rowAdd newMat '+
   'colAugment list2mat mat2list unitV dotP crossP tvmN tvmI tvmPV tvmPmt tvmFV getLockInfo').split(' ').map(k=>[k.toLowerCase(),k]));
-export function mathHTML(source,cursor=null) {
+// Each visible field has a continuous range in the underlying expression.
+// Shift+arrows can select its characters or a whole template. Never leave
+// half a function name, a fraction delimiter or a matrix bracket selected.
+export function selectionStep(source,anchor,cursor,right,history=false) {
+  const direction=right?1:-1;
+  let edge=Math.min(source.length,Math.max(0,cursor+direction));
+  const pair=right?source.slice(cursor,cursor+2):source.slice(Math.max(0,cursor-2),cursor);
+  if(['<=','>=','!=','<>','->'].includes(pair) || history&&/^pi$/i.test(pair))edge+=direction;
+  // Don't bisect a two-code-unit symbol at the cursor.
+  if(edge>0 && edge<source.length && /[\uDC00-\uDFFF]/.test(source[edge]))edge+=direction;
+  edge=Math.min(source.length,Math.max(0,edge));
+  // Resolve nested fields first. Moving across the boundary of the
+  // innermost one selects that template before extending into its parent.
+  const forms=[...fields(source).values()];
+  if(history) {
+    const sides=quotient(source);
+    if (sides&&!forms.some(f=>f.start===0&&f.end===source.length)) {
+      const a=source.indexOf(sides[0]),b=source.lastIndexOf(sides[1]);
+      forms.push({start:0,end:source.length,slots:[[a,a+sides[0].length],[b,b+sides[1].length]]});
+    }
+    // From the outside of a single-argument call, the first Shift+arrow
+    // picks its structured argument. A second press includes the call.
+    const prefix=/^[a-z][a-z0-9]*\(/i.exec(source)?.[0];
+    if(prefix&&source.endsWith(')')&&forms.some(f=>f.start===prefix.length&&f.end===source.length-1)){
+      const start=prefix.length,end=source.length-1;
+      if(cursor===anchor&&cursor===(right?0:source.length))
+        return {anchor:right?start:end,cursor:right?end:start};
+      forms.push({start:0,end:source.length,slots:[[start,end]]});
+    }
+  }
+  forms.sort((a,b)=>(a.end-a.start)-(b.end-b.start));
+  for(const {start,end,slots} of forms) {
+    const from=Math.min(anchor,edge),to=Math.max(anchor,edge);
+    if(from===to||to<=start||from>=end||from<=start&&to>=end)continue;
+    if(slots.some(([a,b])=>from>=a&&to<=b))continue;
+    if(anchor>start&&anchor<end)anchor=right?start:end;
+    edge=right?Math.max(edge,end):Math.min(edge,start);
+  }
+  return {anchor:anchor===edge?null:anchor,cursor:edge};
+}
+
+export function mathHTML(source,cursor=null,selection=null) {
   source=source.replace(/\b[a-z][a-z0-9]+(?=\s*\()/gi,s=>commandCase.get(s.toLowerCase())??s);
   const live=cursor!==null, forms=fields(source);
   if (!live) {
     const sides=quotient(source);
-    if (sides) return `<span class="ratio"><span>${mathHTML(sides[0])}</span><span class="sr-only">/</span><span>${mathHTML(sides[1])}</span></span>`;
+    if (sides) {
+      const whole=selection&&selection[0]===0&&selection[1]===source.length;
+      const side=(s,start)=>{
+        const range=selection&&!whole?[Math.max(0,selection[0]-start),Math.min(s.length,selection[1]-start)]:null;
+        return mathHTML(s,null,range&&range[0]<range[1]?range:null);
+      };
+      const top=side(sides[0],source.indexOf(sides[0]));
+      const bottom=side(sides[1],source.lastIndexOf(sides[1]));
+      const html=`<span class="ratio"><span>${top}</span><span class="sr-only">/</span><span>${bottom}</span></span>`;
+      return whole?'<mark>'+html+'</mark>':html;
+    }
   }
   const at=i=>cursor===i?caret:'';
   const point=(i,content)=>live?`<span data-cmd="cursor:${i}">${content}</span>`:content;
-  function range(from,to,depth) {
-    let html='';
+  function range(from,to,depth,markedParent=false) {
+    let html='',marked=false;
     for (let i=from;i<to;) {
-      const form=forms.get(i);
-      if (form && form.end<=to && depth<12) {
+      const form=forms.get(i),structured=form && form.end<=to && depth<12;
+      if (selection&&!markedParent) {
+        const next=selection[0]<=i && (structured?form.end:i+1)<=selection[1];
+        if(next!==marked)html+=next?'<mark>':'</mark>';
+        marked=next;
+      }
+      if (structured) {
         if (!form.loose) html+=at(i);
         const values=form.slots.map(([a,b],n)=>{
-          const value=range(a,b,depth+1);
+          const value=range(a,b,depth+1,markedParent||marked);
           const endCaret=form.loose && n===1?'':at(b);
           if (!live) return value || '▫';
           const blank=a===b;
@@ -349,7 +406,7 @@ export function mathHTML(source,cursor=null) {
       const power=char==='^' && depth<12 && source.slice(i+1,to).match(/^-?(?:\d+(?:\.\d+)?|[a-z])(?![a-z0-9.])(?:\^-?(?:\d+(?:\.\d+)?|[a-z])(?![a-z0-9.]))*/i);
       if (power) {
         const end=i+1+power[0].length;
-        html+='<sup>'+range(i+1,end,depth+1)+'</sup>';
+        html+='<sup>'+range(i+1,end,depth+1,markedParent||marked)+'</sup>';
         i=end;
       } else if (['<=','>=','!=','<>'].includes(source.slice(i,i+2)) && cursor!==i+1 && i+1<to) {
         html+=point(i,char==='<' && source[i+1]==='='?'≤':char==='>'?'≥':'≠');i+=2;
@@ -364,7 +421,7 @@ export function mathHTML(source,cursor=null) {
         i+=char.length;
       }
     }
-    return html;
+    return html+(marked?'</mark>':'');
   }
   return range(0,source.length,0)+at(source.length);
 }

@@ -108,7 +108,8 @@ async function run(cmd) {
     case 'forget':
       await storage.forget();
       cookie.remove('view');
-      layout(false);
+      controller?.resetSize();
+      layout(controller?.view==='desk');
       close();
       notice('Preferences cleared. Your saved work stays in this browser.');
       break;
@@ -273,7 +274,7 @@ async function start() {
   }
   initialized = true;
   if (!$('dialog').open && emu.startup==='ask') panels.boot();
-  controller=new Controller(emu);
+  controller=new Controller(emu,cookie);
   controller.initialLayout=syncLayout;
   setInterval(()=>{
     if (emu.on && emu.personal && !emu.busy && !emu.importing && !document.hidden) {

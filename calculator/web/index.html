@@ -21,11 +21,21 @@
 </head>
 <body class="white">
   <header class="topbar">
-    <a href="./index.html" class="brand" aria-label="Firebird home"><img src="./assets/firebird.svg" alt="">Firebird</a>
+    <a href="./index.html" class="brand" aria-label="Firebird home"><img src="./assets/firebird.svg" alt=""><span>Firebird</span></a>
     <span class="divider"></span>
     <button id="model" class="model quiet" data-action="firmware" aria-label="Select calculator or firmware">
       <span id="model-label">TI-Nspire CX II</span><i data-icon="down"></i>
     </button>
+    <nav id="workspace-views" class="views" aria-label="View" hidden>
+      <button type="button" aria-current="page">Calculator</button>
+      <button type="button" id="open-studio">Studio</button>
+    </nav>
+    <div class="scale-tools" role="group" aria-label="Calculator size">
+      <button type="button" data-size="smaller" title="Make calculator smaller" aria-label="Make calculator smaller">−</button>
+      <input type="range" min="60" max="180" step="5" value="100" aria-label="Calculator size in percent">
+      <button type="button" class="fit" data-size="fit" title="Fit calculator to window" aria-label="Fit calculator to window">100%</button>
+      <button type="button" data-size="larger" title="Make calculator larger" aria-label="Make calculator larger">+</button>
+    </div>
     <div class="account-tools">
       <button type="button" id="save" class="quiet" data-action="save" title="Save calculator now" aria-label="Save calculator now">
         <i id="save-icon" data-icon="saved"></i><span id="save-state" role="status">Starting…</span>
@@ -87,6 +97,7 @@
     <div class="run-state"><span class="led"></span><button class="quiet" data-action="firmware" id="mode">Built-in calculator</button></div>
     <button class="quiet help" data-action="help"><i data-icon="help"></i>Help</button>
     <nav aria-label="Site information">
+      <a id="workspace-about" href="../about.html" target="_blank" rel="noopener" hidden>About</a>
       <a href="./terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a>
       <a href="./privacy.html" target="_blank" rel="noopener">Privacy</a>
       <a href="./licenses.html" target="_blank" rel="noopener">Source &amp; licenses</a>

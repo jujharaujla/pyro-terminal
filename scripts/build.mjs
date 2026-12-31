@@ -5,7 +5,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
 
-// The two public site roots share an origin, but keep separate asset caches.
+// The workspace and calculator share an origin, but keep separate asset caches.
 if (!process.env.FIREBIRD_ROOT) {
   const pack=process.argv.includes('--archive');
   const run=(...args)=>execFileSync(process.execPath,args,{cwd:'calculator',stdio:'inherit'});
@@ -16,7 +16,7 @@ if (!process.env.FIREBIRD_ROOT) {
 const scripts=['keypad','link','main','studio','compare','usb','wire','handheld'].map(name=>name+'.js');
 const styles=['style','workspace','info'].map(name=>name+'.css');
 const pages=['index.html','about.html','status.html'];
-const shared=['pyro.svg','NOTICE.txt'];
+const shared=['firebird.svg','NOTICE.txt','manifest.webmanifest'];
 const bytes=name=>{
   if (!lstatSync(name).isFile()) throw Error('Expected file '+name);
   const content=readFileSync(name,'utf8');
@@ -25,7 +25,7 @@ const bytes=name=>{
   return content;
 };
 const contents=new Map([...scripts,...styles,...pages,...shared,'scripts/offline.js'].map(n=>[n,bytes(n)]));
-const games='pyro-samples.zip';
+const games='firebird-samples.zip';
 if(!lstatSync(games).isFile()) throw Error('Missing optional game download.');
 contents.set(games,readFileSync(games));
 const digest=createHash('sha256');
@@ -51,4 +51,4 @@ for (const file of pages) {
 }
 write('.nojekyll','');
 write('sw.js','const version='+JSON.stringify(version)+', assets='+JSON.stringify(assets)+';\n'+contents.get('scripts/offline.js'));
-console.log('Pyro '+version+' · '+Object.keys(assets).length+' static assets');
+console.log('Firebird '+version+' · '+Object.keys(assets).length+' static assets');

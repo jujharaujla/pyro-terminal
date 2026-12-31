@@ -208,7 +208,11 @@ html:not(.update-ready) #screen [data-action="open-update"] {display:none;}
 #display .paper .entry-text {font-size:5.22cqw;}
 #display .paper .whole,#display :is(.entry,.history) mark {background:#343464;color:white;}
 #display .history :is(output,span)[data-cmd]:active {background:#343464;color:#fff;}
-#display .history .whole sup {color:inherit;}
+#display .history .whole sup,#display mark :is(sup,sub,var,.otherwise) {color:inherit;}
+#display :is(.entry,.history) mark:has(> :is(.ratio,.math-system,.math-matrix,.radical,.bounded,.diff)) {
+  display:inline-block;vertical-align:middle;
+}
+#display .entry mark .caret {border-color:white;background:white;}
 #display .paper:has(.recalled) .entry .caret {visibility:hidden;}
 .history sup, .entry .exponent { font-size:.68em; vertical-align:.54em; line-height:0; }
 .entry .power-mark { font-size:0; }

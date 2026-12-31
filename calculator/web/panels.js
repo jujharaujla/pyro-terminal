@@ -535,7 +535,7 @@ export class Panels {
         <label>Prepared flash image<input type="file" name="flash" id="flash" required></label>
         <p>Boot1 up to 512 KiB · 33 or 132 MiB flash. Booting can take a few minutes.</p>
         <div class="panel-form">${identityFields(target)}</div>
-        <p>Enter labels for these files. Pyro does not install Ndless.</p>
+        <p>Enter labels for these files. Firebird does not install Ndless.</p>
         ${check('agree',`I have permission to use these files and agree to the ${terms}.`,'required')}
         ${replacing ? check('replace','Replace my saved firmware and its documents. I have a backup.','required'):''}
         <p role="status" hidden></p>${submit('Start calculator')}
@@ -639,7 +639,7 @@ export class Panels {
     dialog('Using Firebird',`
       ${row('open-update','restart','Update ready','Save your work and restart')}
       ${location.origin!=='null' && window.parent===window && !this.emu.personal?
-        row('pair-controller','keyboard','Open Pyro controller','Connect a separate keypad window on this browser.'):''}
+        row('pair-controller','keyboard','Open Firebird keypad','Connect a separate keypad window on this browser.'):''}
       ${this.emu.on&&!this.emu.personal?
         row('game-1','grab','Beam Grove','Turn mirrors to light a star. Esc returns.')+
         row('game-2','arrow','Number Hop','Collect a target sum. Esc returns.'):''}

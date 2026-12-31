@@ -87,7 +87,7 @@ export function exactValue(source,variables={},answer='0/1') {
   const raw = source.trim().replace(/[∑Σ]/g,'sumseq').replace(/[∏Π]/g,'prodseq')
     .toLowerCase().replaceAll('×','*').replaceAll('·','*')
     .replaceAll('÷','/').replaceAll('−','-').replaceAll('²','^2').replaceAll('√','sqrt').replaceAll('**','^');
-  const tokens = raw.match(/<=|>=|<>|!=|==|\d+|[a-z]+|[^\s]/g) ?? [];
+  const tokens = raw.match(/<=|>=|<>|!=|==|\d+|[a-z][a-z0-9]*|[^\s]/g) ?? [];
   let i=0,work=25000;
   const scope=new Map();
   const next=()=>tokens[i];
@@ -186,6 +186,7 @@ export function exactValue(source,variables={},answer='0/1') {
     } else if (/^\d+$/.test(token)) left=ratio(BigInt(token));
     else if (token==='ans') left=stored(answer);
     else if (/^[a-df-z]$/.test(token)) left=scope.get(token)??stored(variables[token]);
+    else if (token.length>1&&Object.hasOwn(variables,token)) left=stored(variables[token]);
     else if ((token==='when'||token==='piecewise')&&eat('('))left=conditional(token==='when',depth+1);
     else if (['sum','sumseq','product','prodseq'].includes(token) && eat('(')) {
       left=sequence(token.startsWith('p'),depth+1);

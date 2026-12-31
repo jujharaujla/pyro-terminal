@@ -30,7 +30,9 @@ export function keypad({send,feedback}) {
       $('alpha').hidden=!$('alpha').hidden;
       buttons.get(k).setAttribute('aria-expanded',String(!$('alpha').hidden));return;
     }
-    if (k==='Control'||k==='Shift') {
+    // On the handheld, tapping Ctrl then Shift toggles the calculator's
+    // shared caps state. The opposite order remains a two-key modifier.
+    if (k==='Control'||(k==='Shift'&&!control)) {
       if (k==='Control') ctrl=!ctrl;else shift=!shift;
       buttons.get(k).setAttribute('aria-pressed',String(k==='Control'?ctrl:shift));return;
     }
@@ -92,9 +94,11 @@ export function keypad({send,feedback}) {
         (e.target.closest('button,a') && ['Enter',' '].includes(e.key))) return;
     const k=aliases[e.key]??e.key;
     if (['Control','Shift','Tab'].includes(k) || (!buttons.has(k)&&!match.test(k))) return;
-    if (e.ctrlKey && !['Enter','t','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','z','y','Backspace','=','(',')','/'].includes(k)) return;
+    if (e.ctrlKey && !['Enter','t','Escape','k','g','catalog','^','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','z','y','Backspace','=','(',')','/'].includes(k)) return;
     e.preventDefault();
-    key(k,ctrl||e.ctrlKey,shift||e.shiftKey);
+    // Typing + on a computer often requires Shift. Reserve the calculus
+    // shortcut for a tap on the handheld Shift key.
+    key(k,ctrl||e.ctrlKey,shift||(e.shiftKey && !['+','-'].includes(k)));
   });
   return {reset};
 }

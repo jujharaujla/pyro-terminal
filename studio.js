@@ -23,7 +23,7 @@ export function studio(send,feedback) {
   function save(shot) {
     const a=document.createElement('a');
     a.href=shot.url;
-    a.download='Pyro-screen-'+shot.id+'.png';
+    a.download='Firebird-screen-'+shot.id+'.png';
     a.click();
   }
   function review(list) {

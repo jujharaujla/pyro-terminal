@@ -1,4 +1,4 @@
-Pyro uses protocol details and key codes documented by MattFor's nspire-driver.
+Firebird uses protocol details and key codes documented by MattFor's nspire-driver.
 https://github.com/MattFor/nspire-driver/tree/a909701d76f0012313a8f609a84ad7df7a89f189
 See docs/protocol.md, crates/nspire-link/src/keys.rs and the nspire-sim tests.
 The simulator is an optional test dependency and is absent from the browser build.

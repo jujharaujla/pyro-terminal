@@ -5,8 +5,8 @@ import {validKey,validFormula,allowedExample} from '../web/controller.js';
 test('a controller key is a single public calculator input',()=>{
   for (const value of ['7','^','x','pi','Return','ArrowLeft',' ','.','Enter','scratch','square']) assert.equal(validKey(value),true);
   for (const value of ['restore','erase','profile','constructor','2+2','toString','open-update','__proto__',1,[],{},null]) assert.equal(validKey(value),false);
-  for (const value of ['Enter','t','Tab','ArrowLeft','ArrowUp','square']) assert.equal(validKey(value,true),true);
-  for (const value of ['Home','capture','w','delete','x']) assert.equal(validKey(value,true),false);
+  for (const value of ['Enter','t','Tab','ArrowLeft','ArrowUp','square','Shift','select','^','Escape','c','x','v','o','k','catalog']) assert.equal(validKey(value,true),true);
+  for (const value of ['Home','capture','w','delete','.','Control','Shift+Home','open']) assert.equal(validKey(value,true),false);
 });
 
 test('controller formulas accept math notation with a bounded size and distinguish controlled lesson inputs',()=>{

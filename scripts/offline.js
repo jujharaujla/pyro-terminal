@@ -1,6 +1,5 @@
-// Generated manifest contains only this application. Calculator and user
-// data belong to the sibling Firebird application and its own worker.
-const prefix='pyro:'+self.registration.scope+':';
+// A separate worker below /handheld/ owns the calculator assets.
+const prefix='firebird-workspace:'+self.registration.scope+':';
 const cacheName=prefix+version;
 const paths=new Map(Object.entries(assets).map(([n,integrity])=>[new URL(n,self.registration.scope).href,integrity]));
 self.addEventListener('install',event=>{
@@ -14,7 +13,7 @@ self.addEventListener('install',event=>{
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{
     for (const key of await caches.keys()) {
-      if (key.startsWith(prefix)&&key!==cacheName) await caches.delete(key);
+      if ((key.startsWith(prefix)&&key!==cacheName) || key.startsWith('firebird-assets:'+self.registration.scope+':')) await caches.delete(key);
     }
     await self.clients.claim();
   })());

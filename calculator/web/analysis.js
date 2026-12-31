@@ -115,6 +115,17 @@ export async function analyze(request, doc, settings, {kind,curve,other,from,to}
         else lo = mid;
       }
     }
+    // A tangent zero very close to a bound can make the first or last
+    // sample the nearest one. Check inside that interval as well. Require
+    // improvement over the endpoint so a tiny nonzero bound cannot pass.
+    if (i===0 || i===n) {
+      const j=i===0?1:n-1,near=Math.abs(ys[i]);
+      if (Number.isFinite(ys[j]) && Math.sign(ys[j])===Math.sign(ys[i]) && near<Math.abs(ys[j])) {
+        const p=await narrow(i===0?from:to-h,i===0?from+h:to,Math.abs);
+        if (p.x>from && p.x<to && Math.abs(p.y)<=Math.min(near*1e-6,Math.abs(ys[j])*1e-12))
+          return result(p.x,await value(p.x));
+      }
+    }
     // A double root touches the axis without changing sign.
     if (i>0 && i<n && Math.abs(ys[i]) < Math.abs(ys[i-1]) && Math.abs(ys[i]) <= Math.abs(ys[i+1])
         && Math.sign(ys[i-1]) === Math.sign(ys[i+1])) {

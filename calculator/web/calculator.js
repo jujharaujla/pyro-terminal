@@ -19,7 +19,7 @@ import { pages, titles, shapes, conversions, toolResults, clamp, format, complet
          parseLine, mathOptions, activeSheet, currentProblem } from './workspace.js';
 import { Documents } from './documents.js';
 import { History, selectionHTML } from './history.js';
-import { numericAnswer, mathHTML, moveField, insertTemplate, extendTemplate, removeField, gallery, templates, palette } from './math-layout.js';
+import { numericAnswer, mathHTML, selectionStep, moveField, insertTemplate, extendTemplate, removeField, gallery, templates, palette } from './math-layout.js';
 import { activityHTML, activityCommand } from './activities.js';
 import { GraphTools } from './graph-tools.js';
 import {GraphTrace} from './graph-trace.js';
@@ -79,6 +79,24 @@ export function historyMath(value) {
   return mathHTML(value);
 }
 
+// A condition used as a branch or an equation inside a solver does not
+// change the result type. Only an outer predicate displays true or false.
+function isPredicate(text) {
+  const s=text.trim();
+  if (/^(?:true|false)$/i.test(s))return true;
+  let level=0,wrapped=s[0]==='('&&s.at(-1)===')';
+  for (let i=0;i<s.length;i++) {
+    const c=s[i];
+    if ('([{'.includes(c))level++;
+    else if (')]}'.includes(c)) {
+      if (!--level && i!==s.length-1)wrapped=false;
+    } else if (!level) {
+      if (c==='|')return false;
+      if ('=<>≠≤≥∧∨'.includes(c)||/^\b(?:and|or)\b/i.test(s.slice(i))&&(!i||!/[a-z0-9]/i.test(s[i-1])))return true;
+    }
+  }
+  return wrapped?isPredicate(s.slice(1,-1)):/^not\s*\(.*\)$/i.test(s);
+}
 function answerHTML(row,digits,index) {
   if (row.done) return 'Done';
   if (row.summary) return summaryTable(row.summary,digits,index);
@@ -440,8 +458,9 @@ export class Calculator {
         return {v:null,noSolution:true};
       }
     } else [approx]=await this.engine(measure?.expr??expr,options);
+    const logical=!solve && !measure && isPredicate(expr);
     const exact=(solve||measure||approximate||settings.mode==='approximate')?null:
-      exactValue(expr,scope.ratios,previous?previous.exact??null:'0/1');
+      exactValue(logical?'when('+expr+',1,0)':expr,scope.ratios,previous?previous.exact??null:'0/1');
     const v=measure?measure.convert(approx):exact?numeric(exact):approx;
     if (!Number.isFinite(v)) throw Error('Result out of range.');
     if (saveAs) {
@@ -450,6 +469,7 @@ export class Calculator {
       if (exact) scope.ratios[saveAs]=exact;
       else delete scope.ratios[saveAs];
     }
+    if (logical && (v===0||v===1))return {v,logical:!!v};
     return {v,...(solve?{decimal:true}:{}),...(exact?{exact}:{}),...(measure?{unit:measure.unit}:{})};
   }
   async record(row) {
@@ -784,6 +804,20 @@ export class Calculator {
       });
     }
   }
+  // Shared keypad semantics for the on-screen handheld and its controller.
+  // Shifted +/- are calculus shortcuts only on the virtual keypad. A typed
+  // plus on a computer keyboard still means addition.
+  padKey(k,ctrl,shift,virtualShift=shift) {
+    if (ctrl && k==='Shift') {
+      this.caps=!this.caps;
+      this.updateModifiers(this.caps?'CAPS':'');
+      return;
+    }
+    if (virtualShift && !ctrl && (k==='+' || k==='-') && !this.popup && !this.sample && this.mathEditor)
+      return this.enqueue(()=>this.addTemplate(k==='+'?14:15));
+    const invert=!ctrl && this.caps && /^[a-z]$/.test(k);
+    return this.key(k,ctrl,invert?!shift:shift);
+  }
   key(k, ctrl, shift) { return this.enqueue(()=>this.#handle(k,ctrl,shift)); }
   async #handle(k,ctrl,shift) {
     this.error = '';
@@ -857,7 +891,8 @@ export class Calculator {
     if (['calculate','graph'].includes(this.page) && !ctrl && this.trace===null) {
       if (shift && (vertical(k) || horizontal(k)) && this.input) {
         this.anchor??=this.cursor;
-        this.cursor=vertical(k)?(k==='ArrowUp'?0:this.input.length):clamp(this.cursor+delta(k),0,this.input.length);
+        if(vertical(k))this.cursor=k==='ArrowUp'?0:this.input.length;
+        else ({anchor:this.anchor,cursor:this.cursor}=selectionStep(this.input,this.anchor,this.cursor,k==='ArrowRight'));
         if (this.anchor===this.cursor) this.anchor=null;
         return this.render();
       }

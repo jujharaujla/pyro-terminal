@@ -37,7 +37,8 @@ See the [CX II handheld guide](https://education.ti.com/-/media/TI-Nspire_CXII-H
 - **Graph Trace** accepts a typed x value, including expressions such as `1/2`. Use **Menu → 5 → 1**, press Enter to jump and Enter again to leave a point. Click a point to remove it. Type lower and upper bounds during graph analysis.
 - **Ctrl+T** opens a linked function table. Switch focus with **Ctrl+Tab**. In the table, **Menu → 2 → 5** changes start, step and Auto/Ask modes.
 - **Save options** stays visible when storage fails. A second tab can keep its own temporary Guest draft through reloads when session storage is available. Export before closing. After closing the other tab, choose **Save to Guest** to keep this work as new documents. For existing JSON backups choose **Settings → Storage → Import as copies**. **Restore** still replaces the current workspace.
-- **Help → Open Pyro controller** pairs a keypad window with this calculator on the hosted site. The [separate Pyro project](https://github.com/jujharaujla/pyro-terminal) also provides a [terminal](https://jujharaujla.github.io/pyro-terminal/), [Studio](https://jujharaujla.github.io/pyro-terminal/#studio) and [progress report](https://jujharaujla.github.io/pyro-terminal/status.html). Pyro runs alongside this site on the same origin. The calculator works by itself.
+- **[Calculator and Studio](https://jujharaujla.github.io/firebird-calculator/)** share one live handheld. Use the size controls in the toolbar to zoom from 60% to 180%. Click the percentage to fit again. Each view remembers its own size. Choose **Studio → Keypad** for a second keyboard, or **Help → Open Firebird keypad** in the standalone browser view. A Studio screen capture needs explicit approval on the LCD.
+
 
 ## Use the handheld
 

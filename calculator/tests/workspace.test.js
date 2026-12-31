@@ -143,3 +143,26 @@ test('restore folders and reject orphaned documents and ambiguous folder names',
   delete work.documents[1].folder;
   assert.deepEqual(restore(work).folders,[]);
 });
+
+test('variable assignments respect names, constants and equality',()=>{
+  assert.deepEqual(parseLine('5 → Alpha'),{expr:'5',saveAs:'alpha'});
+  assert.deepEqual(parseLine('Speed2:=12/5'),{expr:'12/5',saveAs:'speed2'});
+  assert.equal(parseLine('a==5').saveAs,undefined);
+  for(const v of ['sin','pi','ans','constructor','prototype','f1','abcdefghij1234567'])
+    assert.throws(()=>parseLine(v+':=1'));
+});
+
+test('captions avoid all three visible curves after editing',()=>{
+  const graph=newSheet().graph;
+  graph.functions=['x^2-2','4-x^2','x/2+1'];
+  const vals=[x=>x*x-2,x=>4-x*x,x=>x/2+1].map(fn=>Array.from({length:321},(_,i)=>fn((i-160)/16)));
+  const svg=graphSVG(graph,vals,null,null,213);
+  const labels=[...svg.matchAll(/textLength="(\d+)"[^>]*data-cmd="plot:edit:\d+" x="([\d.]+)" y="([\d.]+)"/g)];
+  assert.equal(labels.length,3);
+  for(const [,width,x,y] of labels)for(const curve of vals){
+    for(let i=+x;i<=+x+Number(width);i++){
+      const px=106.5-curve[i]*16;
+      assert.ok(px<+y-12||px>+y+3,'A label covers a sample');
+    }
+  }
+});

@@ -112,3 +112,23 @@ test('bounded sequences sample a local variable on the ARM guest, retaining exac
   for (const s of ['seq(x,x,1,500)','seq(n,n,1,3,0)','seq(1/i,i,-2,2)','seq(x,xy,1,2)',
     'gcd({1},{2,3})','sin({1,2},1)','sqrt({1,-1})','min({1,2},{1})'])await assert.rejects(solve(s),undefined,s);
 });
+
+test('subscripts work directly on solutions, list expressions and matrix results',async()=>{
+  const expr='linSolve({2*x+3*y=7,5*x-4*y=1},{x,y})';
+  await check({
+    [expr+'[2]']:'33/23',[expr+'[1]+1']:'54/23',
+    '{1/3,2/3}[2]':'2/3','{5,6}[{2,1}[1]]':'6',
+    'inverse([[2,1][1,1]])[2,2]':'2','[[2,3][4,5]][2][1]':'4',
+    'seq(n^2,n,1,4)[3]':'9','({1,2}+{3,4})[2]':'6'
+  });
+  for(const q of [expr+'[3]','identity(2)[0,1]','{7,8}[3/2]','{4,5}[]','1[1]'])
+    await assert.rejects(solve(q),undefined,q);
+});
+
+test('variance is invariant under translation and zero for identical decimal samples',async()=>{
+  await check({
+    'stdDevSamp({0.1,0.1,0.1})':'0','varPop({1.1,1.1,1.1})':'0',
+    'stdDevSamp({1000000000.25,1000000000.5,1000000000.75})':'0.25',
+    'varSamp({1/3,2/3,1})':'1/9','stdDevSamp({1/3,2/3,1})':'1/3'
+  });
+});

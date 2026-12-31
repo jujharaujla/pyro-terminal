@@ -3,26 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#101214">
+  <meta name="theme-color" content="#f5f7fb">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Open Firebird Calculator, present a lesson in Studio or use a separate keypad. Your work stays in this browser.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; frame-src 'self'; style-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Pyro · Calculator</title>
-  <link rel="icon" href="./pyro.svg">
+  <title>Firebird · Calculator</title>
+  <link rel="icon" href="./firebird.svg">
+  <link rel="apple-touch-icon" href="./handheld/assets/app-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./workspace.css">
   <script type="module" src="./main.js"></script>
 </head>
 <body>
   <header class="nav">
-    <a class="brand" href="#calculator" aria-label="Pyro Calculator"><img src="./pyro.svg" width="25" height="25" alt="">Pyro</a>
+    <a class="brand" href="#calculator" aria-label="Firebird Calculator"><img src="./firebird.svg" width="25" height="25" alt=""><strong>Firebird</strong></a>
     <nav class="links" aria-label="Apps" hidden>
       <a href="#calculator">Calculator</a><a href="#studio">Studio</a>
     </nav>
+    <div class="scale-tools" hidden role="group" aria-label="Calculator size">
+      <button type="button" data-size="smaller" title="Make calculator smaller" aria-label="Make calculator smaller">−</button>
+      <input type="range" min="60" max="180" step="5" value="100" aria-label="Calculator size in percent">
+      <button type="button" class="fit" data-size="fit" title="Fit calculator to window" aria-label="Fit calculator to window">100%</button>
+      <button type="button" data-size="larger" title="Make calculator larger" aria-label="Make calculator larger">+</button>
+    </div>
     <div class="session"><span class="lamp"></span><span id="network">Local</span></div>
     <a class="status-link" href="./status.html" target="_blank" rel="noopener">Progress <span>↗</span></a>
   </header>
-  <noscript>JavaScript is required. <a href="../firebird-calculator/">Open Firebird directly</a></noscript>
+  <noscript>JavaScript is required. <a href="./handheld/">Open Firebird directly</a></noscript>
   <main id="workspace" hidden>
     <section id="desk" aria-label="Studio" hidden>
       <div class="toolset">
@@ -106,7 +114,7 @@
     <span>Independent project · Runs locally</span>
     <nav aria-label="About">
       <a href="./about.html" target="_blank" rel="noopener">About &amp; terms</a>
-      <a href="https://github.com/jujharaujla/pyro-terminal" target="_blank" rel="noopener">Source ↗</a>
+      <a href="https://github.com/jujharaujla/firebird-calculator" target="_blank" rel="noopener">Source ↗</a>
     </nav>
   </footer>
 </body>

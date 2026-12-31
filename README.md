@@ -1,19 +1,21 @@
-# Pyro
+# Firebird · Calculator and Studio
 
-[Calculator](https://jujharaujla.github.io/pyro-terminal/) · [Studio](https://jujharaujla.github.io/pyro-terminal/#studio) · [What works](https://jujharaujla.github.io/pyro-terminal/status.html) · [Terms and privacy](https://jujharaujla.github.io/pyro-terminal/about.html)
+[Calculator](https://jujharaujla.github.io/firebird-calculator/) · [Studio](https://jujharaujla.github.io/firebird-calculator/#studio) · [What works](https://jujharaujla.github.io/firebird-calculator/status.html) · [Terms and privacy](https://jujharaujla.github.io/firebird-calculator/about.html)
 
-Pyro opens directly to a graphing calculator. Switch to Studio to enlarge the same screen, pin images and present a lesson. The calculator starts with an original ARM program. It works as Guest, with optional sign-in to local profiles. There is no cloud account.
+Firebird opens directly to a graphing calculator. Switch to Studio to enlarge the same screen, pin images and present a lesson. The calculator starts with an original ARM program. It works as Guest, with optional sign-in to local profiles. There is no cloud account.
 
 ## Try it
 
+Use **−** and **+** to resize. Each view remembers its own setting from 60% to 180%. On a large screen, drag the slider for finer adjustments. Click the percentage to fit the calculator to the window again. An enlarged calculator can scroll while the toolbar stays in reach.
+
 1. Press **A** at Home. Enter `1/2+1/3`. Auto mode displays a stacked fraction.
 2. Open **Studio**, choose **Pin screen** and confirm on the LCD. Plot a function, pin a second screen and choose **Compare**.
-3. **Studio → Keypad** opens the [browser controller](https://jujharaujla.github.io/pyro-terminal/#controller). Use **Pop out** to control the browser calculator in a separate window. The physical [USB tools](https://jujharaujla.github.io/pyro-terminal/#usb) are optional and experimental.
+3. **Studio → Keypad** opens the [browser controller](https://jujharaujla.github.io/firebird-calculator/#controller). Use **Pop out** to control the browser calculator in a separate window. The physical [USB tools](https://jujharaujla.github.io/firebird-calculator/#usb) are optional and experimental.
 4. **Calculator** returns to the same session. Use **Save** or export a backup before clearing your browser’s storage.
 
 ### Local calculator options
 
-Choose **Calculator → Model → Boot options** to choose between your authorized saved setups or the built-in calculator. The version catalog contains file metadata. It cannot install an OS or Ndless. The calculator includes two optional original ARM puzzles accessible through Help. Their [native builds and source](https://jujharaujla.github.io/pyro-terminal/pyro-samples.zip) are experimental.
+Choose **Calculator → Model → Boot options** to choose between your authorized saved setups or the built-in calculator. The version catalog contains file metadata. It cannot install an OS or Ndless. The calculator includes two optional original ARM puzzles accessible through Help. Their [native builds and source](https://jujharaujla.github.io/firebird-calculator/firebird-samples.zip) are experimental.
 
 ### Studio
 
@@ -21,7 +23,7 @@ Use **Load PNG** to add a local LCD capture (4:3, 320 to 3840 pixels wide, 8 MiB
 
 ## Scope
 
-Pyro and [Firebird Calculator](https://github.com/jujharaujla/firebird-calculator) have independent releases. The simulator's built-in ARM program and browser UI implement a subset of handheld behavior. The [progress report](./status.html) lists tested workflows and remaining differences. Studio is an independent application. Neither project distributes TI’s desktop software, ROM, operating system, activation data or installer artwork.
+The [published build](https://github.com/jujharaujla/firebird-calculator) includes Calculator and Studio. The simulator's built-in ARM program and browser UI implement a subset of handheld behavior. The [progress report](./status.html) lists tested workflows and remaining differences. Studio is an independent application. Neither project distributes TI’s desktop software, ROM, operating system, activation data or installer artwork.
 
 The USB picker filters TI-Nspire product IDs using [n-link](https://github.com/lights0123/n-link) and [libnspire-rs](https://github.com/lights0123/libnspire-rs) as references. The connection check opens and closes the chosen device without sending any keys. After choosing a CX II, **Start CX II session** selects configuration 1, restarts the USB connection and exchanges NNSE and NavNet packets. The calculator must be running its normal OS. Device information, screen capture and individual keys have been tested with simulated devices. Physical testing is pending. Disconnect before opening [TI’s CX II Connect](https://nspireconnect.ti.com/nsc/) for transfers.
 
@@ -33,9 +35,9 @@ The client uses the [protocol documented by MattFor](https://github.com/MattFor/
 
 ## Offline
 
-[Download the offline kit](https://jujharaujla.github.io/pyro-terminal/pyro-offline.zip) for a computer with Node.js 20 or newer. Extract the entire folder, run `node start.mjs` in it and open the local URL it prints. The loopback server and both sites work without installing dependencies. With the same browser, profile, hostname and port, you can come back to your saved documents. Saves are separate from the hosted site. For just the calculator, [download the standalone ZIP](https://jujharaujla.github.io/firebird-calculator/firebird-offline.zip) and open the extracted index.html.
+[Download the offline kit](https://jujharaujla.github.io/firebird-calculator/firebird-workspace.zip) for a computer with Node.js 20 or newer. Extract the entire folder, run `node start.mjs` in it and open the local URL it prints. The loopback server and both sites work without installing dependencies. With the same browser, profile, hostname and port, you can come back to your saved documents. Saves are separate from the hosted site. For just the calculator, [download the standalone ZIP](https://jujharaujla.github.io/firebird-calculator/firebird-offline.zip) and open the extracted index.html.
 
-Run `npm run kit` in a Git checkout after installing the development dependencies below. Packaging also requires Python 3.10 or newer, tar and zip. The script verifies both service-worker manifests, packages the source and license notices and writes `kit/pyro-offline.zip` separately from the site. Copy it alongside dist/index.html when deploying a release.
+Run `npm run kit` in a Git checkout after installing the development dependencies below. Packaging also requires Python 3.10 or newer, tar and zip. The script verifies both service-worker manifests, packages the source and license notices and writes `kit/firebird-workspace.zip` separately from the site. Copy it alongside dist/index.html when deploying a release.
 
 ## Development
 
@@ -49,7 +51,7 @@ cd pyro-terminal
 npm start
 ```
 
-Open [Pyro on localhost](http://127.0.0.1:8791/pyro-terminal/). The server listens on loopback only. Set `PYRO_PORT` to change the port. Edit the two views at the root or the calculator in [calculator/web](./calculator/web), then reload. Restart after adding a new file. Use a separate port when testing release builds so a development tab cannot pick up an older service worker.
+Open [Firebird on localhost](http://127.0.0.1:8791/firebird-calculator/). The server listens on loopback only. Set `FIREBIRD_PORT` to change the port. Edit the two views at the root or the calculator in [calculator/web](./calculator/web), then reload. Restart after adding a new file. Use a separate port when testing release builds so a development tab cannot pick up an older service worker.
 
 ### Test and package
 
@@ -59,7 +61,7 @@ npx playwright install chromium firefox webkit
 npm run verify
 ```
 
-`npm run verify` builds both sites using tar, runs both Node.js suites and exercises Pyro in three browser engines. `npm run verify:all` also creates the offline kit and exercises the calculator's full browser suite. `npm run start:release` serves the built sites. No development dependencies ship with the apps.
+`npm run verify` builds both sites using tar, runs both Node.js suites and exercises Firebird in three browser engines. `npm run verify:all` also creates the offline kit and exercises the calculator's full browser suite. `npm run start:release` serves the built sites. No development dependencies ship with the apps.
 
 The [calculator source](./calculator/) includes upstream Firebird, the browser bridge, our ARM firmware, rebuild instructions and test fixtures. `npm run check:calculator` compares the checkout against the file digests in [calculator-release.json](./calculator-release.json). Use that optional check before edits or after a release sync. Maintainers can refresh a clean calculator subtree with `python3 scripts/sync-calculator.py /path/to/reviewed-release` after running `npm run release` in the source project. A local `FIREBIRD_ROOT` override points the launcher at an already-built sibling site for integration testing.
 
@@ -67,12 +69,18 @@ To add an independent simulated CX II with Rust and Cargo installed, run the fol
 
 ```sh
 npm run test:sim
-PYRO_SIM=1 npm run test:e2e -- tests/paired-device.spec.js
+FIREBIRD_SIM=1 npm run test:e2e -- tests/paired-device.spec.js
 ```
 
-To test against an already deployed site, set `PYRO_URL` to the complete HTTPS or localhost URL including the final slash. Set `PW_CHANNEL=chrome` to use installed Chrome. The tests use simulated USB devices and fresh browser profiles. Never include personal files in a fixture.
+### Controller testing
 
-`npm run build` emits two allowlisted static sites. Publish `dist/` at `/pyro-terminal/` and `calculator/dist/` at `/firebird-calculator/` on the same origin. Keep both source directories off the web server. Each worker caches its own versioned static assets. Visit both once online before using offline. Clearing site data can erase saved work.
+After `npm run build`, run `npm run test:swarm` for 100 isolated controller sessions in each browser. Use `npm run test:swarm -- --project=chromium` for one engine. The tests press the actual browser keypad or send a formula with its visible form. When the keypad yields to an LCD dialog, they choose options on screen. They never connect to a USB device.
+
+The reports in `test-results/controller-reports` record the expected behavior, input, observed LCD state and any assertion error. Set `SWARM_REPORT_DIR` to change that path and `SWARM_SCREENS=1` to include passing LCD images. These are regression tests. The [handheld guide](https://education.ti.com/-/media/8E397FE4BC834CB988CD75EB8B2F7402) documents the workflows used for comparison. Physical-device verification is pending.
+
+To test against an already deployed site, set `FIREBIRD_URL` to the complete HTTPS or localhost URL including the final slash. Set `PW_CHANNEL=chrome` to use installed Chrome. The tests use simulated USB devices and fresh browser profiles. Never include personal files in a fixture.
+
+`npm run kit` verifies the two release manifests and assembles `site/` for publishing at `/firebird-calculator/`. The calculator lives at `/firebird-calculator/handheld/` on the same origin. Keep both source directories off the web server. Each worker caches its own versioned static assets. Visit both once online before using offline. Clearing site data can erase saved work.
 
 ## Connection and privacy
 
@@ -83,4 +91,4 @@ To test against an already deployed site, set `PYRO_URL` to the complete HTTPS o
 
 ## License and credits
 
-Pyro is available under the [GNU GPL v3](./LICENSE). [Firebird](https://github.com/nspire-emus/firebird) has its own [licenses and source](https://jujharaujla.github.io/firebird-calculator/licenses.html). Thanks to the upstream calculator and USB communities. This independent project has no affiliation with or endorsement from Texas Instruments, Firebird, TI-Planet or Ndless.
+Firebird is available under the [GNU GPL v3](./LICENSE). [Firebird](https://github.com/nspire-emus/firebird) has its own [licenses and source](https://jujharaujla.github.io/firebird-calculator/licenses.html). Thanks to the upstream calculator and USB communities. This independent project has no affiliation with or endorsement from Texas Instruments, Firebird, TI-Planet or Ndless.

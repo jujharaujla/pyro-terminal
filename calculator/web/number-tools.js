@@ -59,11 +59,14 @@ export function aggregate(name,values) {
     if(name==='max')return v[n-1];
     return n%2?v[(n-1)/2]:cellOp(cellOp(v[n/2-1],'+',v[n/2]),'/','2/1');
   }
-  const mean=cellOp(sumCells(values),'/',cellInt(n));
-  if(name==='mean')return mean;
+  if(name==='mean')return cellOp(sumCells(values),'/',cellInt(n));
   const sample=!name.endsWith('pop');
   if(sample&&n<2)throw Error('A sample needs at least two values.');
-  const squares=values.map(x=>{const d=cellOp(x,'-',mean);return cellOp(d,'*',d);});
+  // Center before forming the mean. Repeated decimal readings then have
+  // exactly zero spread, and small differences survive a large offset.
+  const deltas=values.map(x=>cellOp(x,'-',values[0]));
+  const center=cellOp(sumCells(deltas),'/',cellInt(n));
+  const squares=deltas.map(x=>{const d=cellOp(x,'-',center);return cellOp(d,'*',d);});
   const variance=cellOp(sumCells(squares),'/',cellInt(sample?n-1:n));
   if (name.startsWith('stddev')) {
     const exact=typeof variance==='string'&&exactValue('sqrt(x)',{x:variance});

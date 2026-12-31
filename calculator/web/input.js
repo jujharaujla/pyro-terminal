@@ -70,7 +70,7 @@ export function connectInput(emu) {
       if (emu.work.settings.sound) clickSound();
       if (k === 'Control' || k === 'Shift') {
         if (!emu.personal && k==='Shift' && latch.Control && event.type!=='keydown') {
-          emu.calc.caps=!emu.calc.caps;
+          emu.calc.padKey(k,true,false);
           clear();
           report();
         } else if (event.type!=='keydown') setModifier(k,!latch[k]);
@@ -92,11 +92,7 @@ export function connectInput(emu) {
           return;
         }
         const ctrl=latch.Control||event.ctrlKey, shift=latch.Shift||event.shiftKey;
-        const letter=/^[a-z]$/.test(k);
-        if (latch.Shift && !ctrl && (k==='+' || k==='-') && !emu.calc.popup && !emu.calc.sample && emu.calc.mathEditor) {
-          const current=emu.calc;
-          current.enqueue(()=>current.addTemplate(k==='+'?14:15));
-        } else emu.calc.key(k,ctrl,letter && !ctrl && emu.calc.caps?!shift:shift);
+        emu.calc.padKey(k,ctrl,shift,latch.Shift);
         clear();
       }
     },

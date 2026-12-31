@@ -195,3 +195,39 @@ for (const [width,height] of [[320,568],[390,844],[844,390],[1366,768]]) {
     await expect(p.locator('.entry')).toBeVisible();
   });
 }
+
+test('select a complete inner fraction on the entry line and reuse it from history',async({page:p})=>{
+  const inner='(2^8*12)/(42)',source='approx('+inner+')';
+  await p.keyboard.type(source);
+  await press(p,'ArrowLeft','Shift+ArrowLeft');
+  await expect(entry(p).locator('mark .ratio')).toBeVisible();
+  await expect(entry(p).locator('mark sup')).toHaveText('8');
+  await press(p,'Shift+ArrowRight');
+  await expect(entry(p).locator('mark')).toHaveCount(0);
+  await expect(entry(p)).toHaveAttribute('aria-valuetext',source);
+  await press(p,'Enter');
+  await expect(output(p)).toHaveText('73.14285714');
+  await press(p,'ArrowUp','Shift+ArrowLeft');
+  await expect(p.locator('.recalled mark .ratio')).toBeVisible();
+  await expect(p.locator('.recalled mark sup')).toHaveText('8');
+  await press(p,'Enter');
+  await expect(entry(p)).toHaveAttribute('aria-valuetext',inner);
+  await press(p,'Enter');
+  await expect(output(p)).toHaveText('512/7');
+});
+
+test('multi-letter values, logical results and direct list indexing survive reload',async({page:p})=>{
+  for(const [q,wanted] of [['5/6→alpha','5/6'],['ALPHA+1/6','1'],['scores2:={2,7,9}','{2,7,9}'],
+    ['scores2[2]','7'],['2+3=5','true'],['1/10+2/10>3/10','false']]){
+    if(q.includes('→')){
+      await p.keyboard.type('5/6');await key(p,'Control','var');await p.keyboard.type('alpha');
+    }else await p.keyboard.type(q);
+    await press(p,'Enter');
+    await expect(output(p)).toHaveText(wanted);
+  }
+  await p.reload();
+  await expect(output(p)).toHaveText('false');
+  await p.keyboard.type('alpha*scores2[3]');
+  await press(p,'Enter');
+  await expect(output(p)).toHaveText('15/2');
+});

@@ -4,12 +4,13 @@ for (const [width,height] of [[320,640],[390,844],[844,390],[1280,800]]) {
     await p.setViewportSize({width,height});
     await p.goto('./');
     const fits=async()=>expect(await p.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
-    await expect(p.locator('.links a')).toHaveCount(2);
+    const frame=p.frameLocator('iframe');
+    await expect(frame.locator('#workspace-views button')).toHaveCount(2);
+    await expect(frame.locator('#open-studio')).toBeInViewport();
     await fits();
-    await p.locator('.links [href="#studio"]').click();
+    await frame.locator('#open-studio').click();
     await expect(p.locator('#controller-tool')).toBeInViewport();
     await p.locator('#controller-tool').click();
-    const frame=p.frameLocator('iframe');
     await frame.locator('body[data-pane=lcd]').waitFor();
     await expect(frame.locator('.home-menu')).toBeVisible();
     await fits();

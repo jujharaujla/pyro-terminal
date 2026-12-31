@@ -19,6 +19,7 @@ export function readAnswer(row) {
   if (!row||typeof row!=='object') return;
   if (Number.isFinite(row.v)) {
     const a={v:row.v};
+    if(typeof row.logical==='boolean'&&Number(row.logical)===row.v)return {...a,logical:row.logical};
     if (validUnit(row.unit)) a.unit=row.unit;
     else if (validRatio(row.exact)&&numeric(row.exact)===row.v) a.exact=row.exact;
     else if (row.decimal===true) a.decimal=true;
@@ -36,6 +37,7 @@ export function readAnswer(row) {
 export const scalarAnswer=row=>row?row.v??NaN:0;
 export const cellText=(x,show=String)=>pair(x)?complexText(x,show):typeof x==='string'?x.replace(/\/1$/,''):show(x);
 export function answerText(row,show=String) {
+  if (typeof row.logical==='boolean')return String(row.logical);
   if (row.noSolution) return '"No solution found"';
   if (row.complex) return complexText(row.complex,show);
   const join=r=>r.map(c=>cellText(c,show)).join(',');

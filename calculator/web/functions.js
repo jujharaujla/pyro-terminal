@@ -21,6 +21,7 @@ const normalized=source=>source.replace(/[∑Σ]/g,'sumseq').replace(/[∏Π]/g,
 export const graphName=name=>/^f[1-9]\d?$/.test(name);
 const validName=s=>typeof s==='string'&&/^[a-z][a-z0-9]{0,15}$/.test(s)&&
   !builtins.has(s)&&!/^arc(?:sin|cos|tan|sec|csc|cot)h?$/.test(s)&&(!/^f\d+$/.test(s)||graphName(s));
+export const variableName=s=>validName(s)&&!graphName(s);
 const maxFunctions=128;
 const invalid=()=>{throw Error('Use Define f(x)=x² or f(x):=x².');};
 const long=()=>{throw Error('Expanded equation is too long.');};

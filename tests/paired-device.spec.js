@@ -5,7 +5,7 @@ import {simulator} from './handheld-sim/simulator.mjs';
 // test binding to a hosted web page, and never touch a physical device.
 test('browser to simulated CX II transport, permission, pixels, keys and comparison',async({page:p,baseURL},info)=>{
   test.setTimeout(90000);
-  test.skip(process.env.PYRO_SIM!=='1'||new URL(baseURL).hostname!=='127.0.0.1','Run the local Rust simulator test.');
+  test.skip(process.env.FIREBIRD_SIM!=='1'||new URL(baseURL).hostname!=='127.0.0.1','Run the local Rust simulator test.');
   const sim=simulator('tcas');
   try {
     await p.exposeFunction('startTestLink',sim.start);

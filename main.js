@@ -13,6 +13,27 @@ function focusCalculator() {
   if(['calculator','studio'].includes(page)&&!document.activeElement?.closest('input,textarea,select,dialog'))link.focus();
 }
 const nav=document.querySelector('.links');
+const sizing=document.querySelector('.scale-tools');
+const slider=sizing.querySelector('input');
+function sizeUI(size) {
+  slider.value=String(size);
+  sizing.querySelector('.fit').textContent=size+'%';
+  sizing.querySelector('[data-size=smaller]').disabled=size<=60;
+  sizing.querySelector('[data-size=larger]').disabled=size>=180;
+}
+function displaySize() {sizing.hidden=page!=='studio'||presenting;}
+function resize(size) {
+  const percent=Math.max(60,Math.min(180,size));
+  sizeUI(percent);
+  link.send({type:'size',percent});
+}
+sizing.addEventListener('click',e=>{
+  const action=e.target.closest('[data-size]')?.dataset.size;
+  if (!action)return;
+  resize(action==='fit'?100:Number(slider.value)+(action==='larger'?10:-10));
+  if (e.detail) {e.target.blur();link.focus();}
+});
+slider.addEventListener('input',()=>resize(Number(slider.value)));
 function feedback(message) {
   clearTimeout(timer);
   $('feedback').textContent=message;
@@ -32,12 +53,18 @@ function change(state) {
     state.dialog?'Finish the LCD dialog':'Connected';
   $('pad').dataset.state=ready?'ready':'wait';
   $('detach').disabled=!state || state.personal;
+  if (state?.view==='desk' && typeof state.size==='number') sizeUI(state.size);
   if (!state) view=undefined;
   else {syncView();focusCalculator();}
 }
 const send=data=>link.send(data);
 const album=studio(send,feedback);
-const link=openLink({remote,feedback,change,capture:album.capture,detach:$('detach')});
+const link=openLink({remote,feedback,change,capture:album.capture,detach:$('detach'),openStudio(){
+  if(page==='calculator'){
+    history.pushState(null,'','#studio');
+    route();
+  }
+}});
 const keyboard=keypad({send,feedback});
 const usb=usbController(navigator.usb,(image)=>{
   if (album.capture(image,'Handheld')) feedback('Handheld screen pinned. Open Studio to compare it.');
@@ -58,7 +85,9 @@ function route() {
   document.body.classList.remove('presenting');
   $('present').textContent='Present';
   document.body.dataset.page=page;
-  document.title='Pyro · '+labels[page];
+  document.title='Firebird · '+labels[page];
+  document.querySelector('meta[name=theme-color]').content=page==='calculator'?'#f5f7fb':'#13171e';
+  displaySize();
   const control=['controller','usb','remote'].includes(page);
   nav.hidden=remote;
   $('workspace').hidden=false;
@@ -68,7 +97,7 @@ function route() {
   $('pad').hidden=!control||page==='usb';
   $('physical').hidden=page!=='usb';
   $('detach').hidden=$('targets').hidden=remote;
-  const current=control?'controller':page;
+  const current=control?'studio':page;
   for (const anchor of nav.querySelectorAll('a')) {
     if (anchor.hash==='#'+current) anchor.setAttribute('aria-current','page');
     else anchor.removeAttribute('aria-current');
@@ -83,6 +112,7 @@ function route() {
 }
 $('present').onclick=async()=>{
   presenting=!presenting;
+  displaySize();
   document.body.classList.toggle('presenting',presenting);
   $('present').textContent=presenting?'Exit presentation':'Present';
   syncView();

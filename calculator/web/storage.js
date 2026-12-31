@@ -3,7 +3,9 @@ const bytes = new TextEncoder();
 const text = new TextDecoder();
 const random = n => crypto.getRandomValues(new Uint8Array(n));
 const fileMode=location.protocol==='file:';
-const cookiePath = new URL('.', location.href).pathname;
+// The hosted handheld moved one level below the existing site. Use the
+// original path for preferences so Remember me and sign-out still agree.
+const cookiePath = new URL('.', location.href).pathname.replace(/^\/firebird-calculator\/handheld\/$/,'/firebird-calculator/');
 const day = 86400;
 const guest = { id: 'guest', name: 'Guest' };
 const rememberKey = 'remembered-session';
@@ -295,6 +297,8 @@ export class Storage {
     await this.#commit(changes);
     cookie.remove('resume');
     cookie.remove(configKey);
+    cookie.remove('size');
+    cookie.remove('studio_size');
     this.#key = null;
     this.profile = guest;
   }

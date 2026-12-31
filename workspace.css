@@ -184,3 +184,68 @@ body[data-page=remote] #controls {width:100%;border:none;padding:0 16px;}
     align-items:center;text-align:center;background:#16191d;color:#bdc4c9;font:14px/1.5 var(--mono);padding:10px;
   }
 }
+
+/* The handheld owns the Calculator toolbar and account controls. Only
+   show this bar when Studio or the separate keypad is in the foreground. */
+body[data-page=calculator] .nav {display:none;}
+body[data-page=calculator] #workspace {background:#f3f6fa;}
+body[data-page=calculator] #waiting {color:#455b79;}
+body .nav {min-height:62px;font:500 13px/1.2 system-ui,sans-serif;background:#13171e;border-color:#303844;
+  padding-inline:clamp(15px,3.5vw,60px);}
+body .nav .brand {gap:8px;font-size:22px;letter-spacing:-.95px;}
+body .nav .brand strong {font-weight:700;}
+body .nav .brand img {width:36px;height:36px;}
+body .nav .links {height:auto;gap:0;background:#242a34;padding:3px;border:1px solid #343e4d;border-radius:10px;}
+body .nav .links a {border:0;padding:0 14px;color:#bfcbdb;height:31px;border-radius:7px;}
+body .nav .links a:hover {color:white;}
+body .nav .links a[aria-current] {color:white;background:#225edf;box-shadow:0 1px 4px #060d1b60;}
+
+.scale-tools {display:flex;align-items:center;flex:none;gap:1px;border-radius:9px;
+  background:#fff;border:1px solid #d9e0eb;box-shadow:0 1px 2px #172f4e08;padding:2px;}
+.scale-tools button {background:none;border:0;display:grid;place-items:center;color:#384861;
+  font:500 19px/1 system-ui,sans-serif;cursor:pointer;width:31px;height:30px;border-radius:6px;padding:0;}
+.scale-tools button.fit {font:570 12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;width:45px;}
+.scale-tools button:hover:not(:disabled) {color:#1351cb;background:#e9f1ff;}
+.scale-tools button:disabled {opacity:.35;cursor:default;}
+.scale-tools input {margin:0 4px;width:clamp(64px,6vw,108px);height:26px;cursor:pointer;accent-color:#1d5fe5;touch-action:pan-y;}
+@media(max-width:1200px) {.scale-tools input {display:none;}}
+@media(max-width:540px) {
+  .scale-tools {border-radius:8px;padding:1px;}
+  .scale-tools button {width:26px;height:30px;}
+  .scale-tools button.fit {width:36px;font-size:11px;}
+}
+.nav .scale-tools {margin-left:auto;background:#202730;border-color:#35404d;}
+.nav .scale-tools button {color:#d7e2f2;}
+.nav .scale-tools button:hover:not(:disabled) {background:#36465c;color:white;}
+.nav .scale-tools input {accent-color:#779fff;}
+.nav .scale-tools:not([hidden])+.session {margin-left:0;}
+body .nav .status-link span {color:#8fb4ff;}
+#workspace :is(button[aria-pressed=true],button[aria-expanded=true],#evaluate,.depressed,[data-key=Enter],#pin,#present,#connect) {
+  background:#245fda;border-color:#3b75ef;color:#fff;
+}
+#workspace :is(#evaluate,[data-key=Enter],#pin,#present,#connect):hover {background:#3474ed;}
+#workspace #present {background:#e6eeff;border-color:#e6eeff;color:#172b51;}
+#workspace #present:hover {background:white;}
+#targets a[aria-current] {color:#a7caff;border-color:#78a9ff;}
+:focus-visible {outline-color:#80adff;}
+@media(max-width:900px) {
+  body .nav{min-height:54px;gap:14px;padding-inline:15px;}
+  body .nav .brand {font-size:19px;gap:5px;}
+  body .nav .brand img{width:30px;height:30px;}
+  body .nav .links a{padding-inline:11px;}
+}
+@media(max-width:540px){
+  body .nav {min-height:47px;gap:6px;padding-inline:9px;justify-content:start;}
+  body .nav .brand strong {display:none;}
+  body .nav .brand img {width:25px;height:25px;}
+  body .nav .links a {font-size:12px;padding-inline:8px;height:28px;}
+  body .nav .links {padding:2px;}
+}
+@media(max-width:390px) {
+  body .nav {padding-inline:6px;gap:4px;}
+  body .nav .links a {font-size:11px;padding-inline:6px;}
+}
+@media(orientation:landscape) and (max-height:500px){
+  body .nav {min-height:43px;}
+  body .nav .links a {height:27px;}
+}

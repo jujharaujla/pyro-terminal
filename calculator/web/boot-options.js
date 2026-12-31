@@ -102,7 +102,7 @@ export function bootOptions(panels,mode,id) {
   const ready=builtin||list.length>0;
   const options=list.map(([key,kit])=>opt(key,fullName(kit),key===id)).join('');
   const description=builtin?'Calculate, graph and play instantly. No files required.':
-    !ready?ndless?'Add your own setup that already runs Ndless. Pyro cannot install it.':'Add a matching Boot1 and prepared flash. An OS update alone cannot start a calculator.':'';
+    !ready?ndless?'Add your own setup that already runs Ndless. Firebird cannot install it.':'Add a matching Boot1 and prepared flash. An OS update alone cannot start a calculator.':'';
   const storage=emu.storage.available;
   const startup=startups[emu.startup]||fullName(emu.kits.get(emu.startup));
   const host=dialog('Boot options',`<form data-panel="boot" class="boot">

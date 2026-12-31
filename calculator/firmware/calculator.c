@@ -8,6 +8,7 @@
 #include "samples/games.h"
 #include <stddef.h>
 #include <math.h>
+#include <float.h>
 #include <string.h>
 
 #define PI 3.1415926535897932384626433832795
@@ -341,6 +342,15 @@ static double rounded(double value, int places) {
     double factor = pow(10, places);
     return fabs(value) > 1e16/factor ? value : round(value*factor)/factor;
 }
+// A decimal step and the equivalent arithmetic expression can round to
+// adjacent floating-point values. Use one comparison for every ordering so
+// a=b, a<b and a>b agree. Never merge distinct integral or opposite signs.
+static int compare_values(double a, double b) {
+    if (a == b) return 0;
+    if ((trunc(a) != a || trunc(b) != b) &&
+        fabs(a - b) <= 2 * DBL_EPSILON * fmin(fabs(a), fabs(b))) return 0;
+    return a < b ? -1 : 1;
+}
 static double apply(enum Op op, double a, double b, double scale) {
     switch (op) {
         case NEG: return -a;
@@ -389,12 +399,12 @@ static double apply(enum Op op, double a, double b, double scale) {
         case DEG: return a/RAD;
         case DEG_INPUT: return a*(RAD/scale);
         case NOT_: return !a;
-        case LT: return a < b;
-        case LE: return a <= b;
-        case EQ: return a == b;
-        case NE: return a != b;
-        case GE: return a >= b;
-        case GT: return a > b;
+        case LT: return compare_values(a,b) < 0;
+        case LE: return compare_values(a,b) <= 0;
+        case EQ: return compare_values(a,b) == 0;
+        case NE: return compare_values(a,b) != 0;
+        case GE: return compare_values(a,b) >= 0;
+        case GT: return compare_values(a,b) > 0;
         case AND: return a && b;
         case OR: return a || b;
         case RADIAN: return a*RAD;
@@ -505,7 +515,7 @@ static void calculate(void) {
     scale = io->angle_mode == 2 ? PI/200.0 : io->angle_mode == 1 ? RAD : 1;
     budget = 160000;
     p = input;
-    expression(0);
+    condition();
     if (peek()) fail(*p == ')' ? PARENS : SYNTAX);
     if (!err) {
         for (unsigned i = 0; i < count; ++i) {

@@ -7,6 +7,8 @@ const app=async(p,name)=>{
     if(await p.locator('#desk').isHidden())await app(p,'studio');
     return p.locator('#controller-tool').click();
   }
+  if(name==='studio'&&new URL(p.url()).hash!=='#controller'&&await p.locator('.nav').isHidden())
+    return screen(p,'#open-studio').click();
   await p.locator('.links [href="#'+name+'"]').click();
 };
 const key=async(p,...keys)=>{for (const k of keys) await p.locator('[data-key="'+k+'"]').click();};
@@ -17,7 +19,9 @@ async function launch(p,path='controller',view='lcd') {
 test('classic two-view shell opens immediately and ignores dormant desktop preferences',async({page:p})=>{
   for (const path of ['./','./#home','./#desktop','./#desktop/terminal']){
     await p.goto(path);
-    await expect(p.locator('.links a')).toHaveText(['Calculator','Studio']);
+    await expect(screen(p,'#workspace-views button')).toHaveText(['Calculator','Studio']);
+    await expect(screen(p,'#open-studio')).toBeVisible();
+    await expect(p.locator('.nav')).toBeHidden();
     await expect(screen(p,'body')).toHaveAttribute('data-pane','device');
     await expect(p.locator('iframe')).toHaveCount(1);
     await expect(p.locator('#system,#dock,#home,#prompt')).toHaveCount(0);
@@ -52,12 +56,12 @@ test('one shared calculator, exact remote keys, presentation and named backup ac
   await app(p,'studio');
   await p.locator('[data-tool=save]').click();
   await expect(screen(p,'#dialog-title')).toContainText('Save');
-  await screen(p,'[name=title]').fill('Pyro class');
+  await screen(p,'[name=title]').fill('Firebird class');
   await screen(p,'dialog [type=submit]').click();
   await expect(screen(p,'dialog')).toBeHidden();
   await p.reload();
   await expect(screen(p,'output').last()).toHaveText('11');
-  await expect(screen(p,'.app-bar')).toContainText('Pyro class');
+  await expect(screen(p,'.app-bar')).toContainText('Firebird class');
   await expect(screen(p,'#save-alert')).toBeHidden();
 });
 test('screen pinning needs explicit consent, can compare and remove local images',async({page:p})=>{
@@ -118,7 +122,7 @@ test('detached window sends keys and cannot type into a sensitive form',async({p
   await remote.close();
 });
 test('pair directly with an already open calculator and disconnect at sign-in',async({page:p})=>{
-  await p.goto('../firebird-calculator/');
+  await p.goto('./handheld/');
   await p.locator('body.ready').waitFor();
   await p.locator('[data-action=help]:visible').first().click();
   const opened=p.waitForEvent('popup');

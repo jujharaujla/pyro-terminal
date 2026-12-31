@@ -1,6 +1,6 @@
 import {readSummary} from './descriptive.js';
 import {readTVM} from './finance.js';
-import {readFunctions} from './functions.js';
+import {readFunctions,variableName} from './functions.js';
 import {readBoxes} from './note-data.js';
 import {readAnswer,scalarAnswer} from './answer-data.js';
 import {blankGeometry,readGeometry} from './constructions.js';
@@ -207,7 +207,7 @@ export function groupPages(problem,split=false) {
 function readVariables(item) {
   const vars={}, ratios={};
   for (const [name,value] of Object.entries(item.vars ?? {})) {
-    if (/^[a-z]$/.test(name) && Number.isFinite(value)) {
+    if (variableName(name) && Number.isFinite(value)) {
       vars[name]=value;
       const exact = item.ratios?.[name];
       if (validRatio(exact) && numeric(exact)===value) ratios[name]=exact;
@@ -218,7 +218,7 @@ function readVariables(item) {
   for (const name of Object.keys(functions)) delete models[name];
   const collections={};
   for(const [name,record] of Object.entries(item.collections??{})){
-    if(!/^[a-df-z]$/.test(name)||Object.hasOwn(vars,name)||Object.hasOwn(functions,name)) continue;
+    if(!variableName(name)||Object.hasOwn(vars,name)||Object.hasOwn(functions,name)) continue;
     const row=readAnswer(record);
     if(row?.list||row?.matrix||row?.complex||row?.system)collections[name]=row;
   }
@@ -410,12 +410,13 @@ export function mathOptions(sheet, settings, scope=sheet) {
 
 export function parseLine(source) {
   let q = source.trim();
-  const prefix = q.match(/^([a-z])\s*:?=(.+)$/i);
-  const suffix = q.match(/^(.+?)\s*(?:→|->)\s*([a-z])$/i);
+  const prefix = q.match(/^([a-z][a-z0-9]*)\s*:=(.+)$/i) ?? q.match(/^([a-z])\s*=(?!=)(.+)$/i);
+  const suffix = q.match(/^(.+?)\s*(?:→|->)\s*([a-z][a-z0-9]*)$/i);
   let saveAs = prefix?.[1] ?? suffix?.[2];
   if (saveAs) {
     saveAs = saveAs.toLowerCase();
     if (saveAs === 'e') throw Error('e is a constant. Pick another letter.');
+    if (!variableName(saveAs))throw Error('Choose an unused variable name with up to 16 letters and digits.');
     q = (prefix?.[2] ?? suffix[1]).trim();
   }
   if (/^[+*/^]/.test(q)) q = 'ans' + q;

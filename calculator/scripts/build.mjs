@@ -15,7 +15,7 @@ const app = [
   'assets/app-192.png','assets/app-512.png','assets/inter.woff2','assets/source-sans.woff2',
   ...'activities algebra analysis answer-data app artwork binary boot-options calc-panels calculate-menu calculator capture catalog complex constructions controller data-plot descriptive desktop device-ui distributions documents emulator engine extrema finance function-table functions games geometry geometry-curves geometry-view graph-equations graph-tools graph-trace history home input keypad library mac-package machine math-layout matrices menu-symbols note-data notes number-tools operations panels plot polynomial ports rational recovery regression relations resources sheet solve sorter statistics storage systems touchpad ui units updates versions worker workspace'
     .split(' ').map(name=>name+'.js'),
-  ...'pyro-puzzles emscripten gcc-runtime gif-h gpl-3.0 inter source-sans libgloss llvm llvm-abi musl newlib zlib'
+  ...'puzzles emscripten gcc-runtime gif-h gpl-3.0 inter source-sans libgloss llvm llvm-abi musl newlib zlib'
     .split(' ').map(name=>'licenses/'+name+'.txt'),
 ];
 const runtime = ['runtime/firebird.js','runtime/firebird.wasm','runtime/calculator.bin'];

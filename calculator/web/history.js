@@ -1,16 +1,11 @@
 // Scratchpad history and selection stay local to each calculator instance.
 import {answerText} from './answer-data.js';
-import { escape } from './ui.js';
-import { pretty } from './workspace.js';
+import { mathHTML, selectionStep } from './math-layout.js';
 
-// When only part of an expression is selected, show its editable text so
-// structural characters (such as the slash in a fraction) are unambiguous.
+// Paint the selection inside its template. The original text still drives
+// copying, insertion and undo, independent of the LCD presentation.
 export function selectionHTML(text,anchor,cursor,live=false) {
-  const a=Math.min(anchor,cursor),b=Math.max(anchor,cursor);
-  const draw=(start,end)=>escape(pretty(text.slice(start,end)));
-  const caret=live?'<i class="caret"></i>':'';
-  return draw(0,a)+(a===cursor?caret:'')+'<mark>'+draw(a,b)+'</mark>'+
-    (b===cursor?caret:'')+draw(b);
+  return mathHTML(text,live?cursor:null,[Math.min(anchor,cursor),Math.max(anchor,cursor)]);
 }
 
 function answer(row) {
@@ -83,8 +78,8 @@ export class History {
       this.anchor=null;
     } else {
       if (this.anchor==null) this.anchor=this.edge=right?0:this.text.length;
-      this.edge=Math.max(0,Math.min(this.text.length,this.edge+(right?1:-1)));
-      if (this.edge===this.anchor) this.anchor=null;
+      const next=selectionStep(this.text,this.anchor,this.edge,right,true);
+      this.edge=next.cursor;this.anchor=next.anchor;
     }
     this.preview();
   }

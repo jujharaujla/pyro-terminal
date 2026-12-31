@@ -18,7 +18,7 @@ if len(sys.argv) not in (2, 3):
 sdk = Path(sys.argv[1]).resolve()
 calc = Path(sys.argv[2]).resolve() if len(sys.argv) == 3 else root / "calculator"
 src = calc / "firmware/samples"
-out = root / "pyro-samples.zip"
+out = root / "firebird-samples.zip"
 files = {}
 
 
@@ -68,12 +68,12 @@ for path in parts:
         raise ValueError("Modified SDK file " + path)
     add("sdk/" + path, data)
 
-add("READ-ME.txt", f"""Pyro games for an existing Ndless environment
+add("READ-ME.txt", f"""Firebird games for an existing Ndless environment
 
 Beam Grove and Number Hop are original logic games. Read source/README.md
 for controls, compatibility, build instructions and test limitations. The
 web versions run immediately without firmware or extra software.
-https://jujharaujla.github.io/pyro-terminal/#desktop/programs
+https://jujharaujla.github.io/firebird-calculator/
 
 The games are independent of Texas Instruments and the Ndless project.
 The games do not install Ndless. This package contains no TI firmware,
@@ -96,7 +96,7 @@ add("SHA256SUMS.txt", "".join(f"{hashlib.sha256(data).hexdigest()}  {path}\n"
                              for path, data in sorted(files.items())).encode())
 with zipfile.ZipFile(out.with_suffix(".tmp"), "w") as archive:
     for path, data in sorted(files.items()):
-        info = zipfile.ZipInfo("Pyro-Games/" + path, date_time=(2026, 1, 1, 0, 0, 0))
+        info = zipfile.ZipInfo("Firebird-Games/" + path, date_time=(2026, 1, 1, 0, 0, 0))
         info.external_attr = 0o100644 << 16
         archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
 out.with_suffix(".tmp").replace(out)

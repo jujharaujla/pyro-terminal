@@ -1,6 +1,6 @@
 {
-  "name": "pyro-terminal",
-  "version": "2.2.0",
+  "name": "firebird-workspace",
+  "version": "4.0.1",
   "description": "Two views of one local-first graphing calculator with an optional browser keypad.",
   "private": true,
   "license": "GPL-3.0-only",
@@ -18,6 +18,7 @@
     "check:calculator": "node scripts/check-calculator.mjs",
     "test": "node --test tests/*.test.js",
     "test:sim": "cargo build --locked --manifest-path tests/handheld-sim/Cargo.toml && node --test tests/handheld-sim/check.mjs",
+    "test:swarm": "playwright test --config=swarm.config.js --workers=1",
     "test:e2e": "playwright test --workers=1",
     "verify": "npm run build && npm test && npm run test:calculator && npm run test:e2e",
     "verify:all": "npm run kit && npm test && npm run test:calculator && npm run test:e2e && npm run test:calculator:e2e"

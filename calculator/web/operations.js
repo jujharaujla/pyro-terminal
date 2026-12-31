@@ -85,6 +85,19 @@ function enclosing(s) {
   }
   return true;
 }
+// Peel only the final subscript. Brackets belonging to a literal matrix
+// or to an index inside it must stay in the expression that owns them.
+function subscript(text) {
+  if (!text.endsWith(']'))return;
+  let depth=0;
+  for(let i=text.length-1;i>0;i--){
+    if(text[i]===']')depth++;
+    if(text[i]!=='['||--depth)continue;
+    const base=text.slice(0,i).trimEnd();
+    if (!/^[a-z][a-z0-9]{0,15}$/i.test(base) && !/[)\]}]$/.test(base))return;
+    return {base,indices:splitTop(text.slice(i+1,-1))};
+  }
+}
 function sequence(n,fn) {
   if (!Number.isInteger(n)||n<1||n>maxList)throw Error('Use 1 to 100 entries.');
   return Array.from({length:n},(_,i)=>fn(i));
@@ -185,10 +198,11 @@ export async function specialResult(expr,{scope,previous,request,options,approxi
       const point=s[split-1]==='.'&&'*/^'.includes(s[split])&&!/\d/.test(s[split-2]);
       return arithmetic(await next(s.slice(0,split-Number(point))),s[split],await next(s.slice(split+1)),point);
     }
-    const index=/^(ans|[a-z])\[(.+)\]$/i.exec(s);
+    const index=subscript(s);
     if (index) {
-      let value=await next(index[1]);
-      for(const k of await many(splitTop(index[2]))) {
+      let value=await next(index.base);
+      if(!index.indices.length||index.indices.length>2)invalid();
+      for(const k of await many(index.indices)) {
         const i=integer(k)-1;
         if (!Array.isArray(value)||i<0||i>=value.length) throw Error('Index out of range. Indexing starts at 1.');
         value=value[i];

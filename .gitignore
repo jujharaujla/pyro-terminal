@@ -1,6 +1,7 @@
 node_modules
 target/
 dist/
+site/
 kit/
 test-results/
 playwright-report/

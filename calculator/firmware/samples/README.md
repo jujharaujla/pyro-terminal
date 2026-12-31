@@ -1,8 +1,8 @@
-# Pyro puzzles
+# Firebird puzzles
 
-Two original games for a 320 × 240 colour LCD. Play instantly from Programs in
-[Pyro](https://jujharaujla.github.io/pyro-terminal/#desktop/programs) or from
-Help in the built-in Firebird Calculator. They work offline, without an
+Two original games for a 320 × 240 colour LCD. Open Help in the built-in
+[Firebird Calculator](https://jujharaujla.github.io/firebird-calculator/).
+They work offline, without an
 account, firmware download or external service.
 
 * **Beam Grove** — Point the beam at the star. Select a mirror with the arrows

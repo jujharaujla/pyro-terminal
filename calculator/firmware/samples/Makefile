@@ -9,5 +9,5 @@ $(OUT)/%.elf: games.c games.h handheld.c Makefile
 	mkdir -p $(OUT)
 	nspire-gcc $(FLAGS) -DTITLE=$(TITLE) games.c handheld.c $(LIBS) -o $@
 $(OUT)/%.tns: $(OUT)/%.elf
-	genzehn --input $< --output $@ --name "$*" --author "Pyro" --version 1
+	genzehn --input $< --output $@ --name "$*" --author "Firebird Calculator contributors" --version 1
 	genzehn --info --input $@

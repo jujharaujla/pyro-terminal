@@ -108,7 +108,28 @@ export async function boot({ rom, flash, snapshot } = {}) {
   }
   function calculate(raw, { degrees = false, gradians = false, ans = 0, vars = {}, start = 0, step = 0,
                             count = 1, plot = false, variable } = {}) {
-    const expr = normalizeExpression(raw);
+    // Bind longer variable names only at token boundaries. The guest has
+    // 26 scalar registers. Reuse unreferenced letters for this call only
+    // so scientific notation, plots and local variables keep their values.
+    let expr = normalizeExpression(raw);
+    if (Object.keys(vars).some(key=>key.length>1)) {
+      const token=/(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|[a-z][a-z0-9]*/g;
+      const used=new Set(expr.match(token));
+      used.add(variable??'x');
+      const bindings=new Map(),locals={...vars};
+      expr=expr.replace(token,name=>{
+        if(name.length===1||!/^[a-z]/.test(name)||!Object.hasOwn(vars,name)||!Number.isFinite(vars[name]))return name;
+        if (!bindings.has(name)) {
+          const slot=[...'zyxwvutsrqponmlkjihgfdcba'].find(c=>!used.has(c));
+          if (!slot)throw Error('Too many different variables in this expression.');
+          bindings.set(name,slot);
+          used.add(slot);
+          locals[slot]=vars[name];
+        }
+        return bindings.get(name);
+      });
+      vars=locals;
+    }
     if (!Number.isInteger(count) || count < 1 || count > 640) throw Error('Invalid sample count.');
     memory.setUint32(8, count, true);
     memory.setUint32(12, gradians ? 2 : +degrees, true);

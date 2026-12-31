@@ -70,7 +70,23 @@ export function graphSVG(graph, curves, trace, marker=null, height=181, relation
     }
     paths += `<path fill="${graphColors[marker.curve]}" fill-opacity=".2" d="${shape}"/>`;
   }
-  const occupied=[];
+  const occupied=[],boxes=[];
+  // Use the same samples as the polylines. A steep line can cross the
+  // entire label between two samples, even if neither endpoint is inside.
+  const clear=(lo,hi,top,bottom)=>{
+    for (const curve of curves) {
+      if (!curve.length)continue;
+      let last=NaN;
+      for (let m=lo;m<=hi;m++) {
+        const next=y0-curve[m]*vscale;
+        if (next>=top && next<=bottom)return false;
+        if ((last<top&&next>bottom || last>bottom&&next<top) &&
+            Math.abs(last-next)<=H)return false;
+        last=next;
+      }
+    }
+    return true;
+  };
   const avoid=(annotations.points??[]).map(p=>[x0+p.x*scale,y0-p.y*vscale]);
   if (trace!==null&&Number.isFinite(annotations.traceY)) avoid.push([trace*dx,y0-annotations.traceY*vscale]);
   if (marker&&Number.isFinite(marker.y)) avoid.push([x0+marker.x*scale,y0-marker.y*vscale]);
@@ -100,41 +116,42 @@ export function graphSVG(graph, curves, trace, marker=null, height=181, relation
       compact?prefix+compact+'(…)':name.slice(0,limit-1)+'…';
     const em=Array.from(title).reduce((s,c)=>s+(/[ilft()²³.]/.test(c)?.33:/[mwWMπ…]/.test(c)?.84:.52),0);
     const width=Math.min(W<240?W*.46:W-2*inset,Math.ceil(em*14.5));
-    const fit=`aria-label="Edit ${escape(name)}" textLength="${width}" lengthAdjust="spacingAndGlyphs" `;
-    let fallback;
-    let placed=false;
-    for (const direction of [j%2?-1:1,j%2?1:-1]) {
-      for (let k=0;k<=160;k++) {
-        const d=(k+(W<240?40:28))%161;
-        const i=160+direction*d, ordinate=y0-values[i]*vscale;
-        if (!Number.isFinite(ordinate)||ordinate<1||ordinate>H-1) continue;
-        const x=clamp(i*dx+(direction<0?-width-10:10),inset,W-width-inset);
-        const lo=Math.floor(x/dx),hi=Math.ceil((x+width)/dx);
-        // Prefer the inside of the plot. Try both sides of the line and
-        // avoid axes, the trace cursor and earlier annotations.
-        fallback??={x,y:clamp(ordinate-16,18,H-9)};
-        const y=[-7,14,-22,27,-35,38].map(d=>ordinate+d).find(y=>{
-          if (y<16||y>H-8||occupied.some(top=>Math.abs(y-top)<17)) return false;
-          if ((y<34&&x<70)||Math.abs(y-y0)<17||
-            avoid.some(([u,v])=>u>=x-13&&u<=x+width+13&&v>=y-22&&v<=y+13)) return false;
-          for (let m=lo;m<=hi;m++) {
-            const yCurve=y0-values[m]*vscale;
-            if (yCurve>=y-13&&yCurve<=y+2) return false;
+    let fallback,placed;
+    // Search near each visible point first. If the long formula would
+    // cover the plot, fall back to a short, still editable function name.
+    const positions=[-7,16,-14,24];
+    search: for (const short of [false,true]) {
+      const text=short?prefix.slice(0,-1):title;
+      const w=short?Math.min(width,37):width;
+      if (short&&text===title)continue;
+      for (const offset of positions) {
+        for (const side of [j%2?-1:1,j%2?1:-1]) {
+          for (let k=0;k<=320;k+=2) {
+            const d=(k+(W<240?40:28))%321;
+            const i=160+side*(d<=160?d:160-d),ordinate=y0-values[i]*vscale;
+            if (!Number.isFinite(ordinate)||ordinate<1||ordinate>H-1)continue;
+            const x=clamp(i*dx+(side<0?-w-8:8),inset,W-w-inset);
+            const y=ordinate+offset;
+            if(y<16 || y>H-8 || (y<34&&x<70))continue;
+            if (graph.axes!==false && (Math.abs(y-y0)<17 || x<x0+3&&x+w>x0-3))continue;
+            if (boxes.some(b=>Math.abs(b.y-y)<18&&b.x<x+w+4&&b.x+b.w+4>x))continue;
+            if (avoid.some(([u,v])=>u>=x-13&&u<=x+w+13&&v>=y-22&&v<=y+13))continue;
+            const lo=Math.max(0,Math.floor((x-2)/dx)),hi=Math.min(N,Math.ceil((x+w+2)/dx));
+            const candidate={x,y,w,text};
+            fallback??=candidate;
+            if (!clear(lo,hi,y-14,y+4))continue;
+            placed=candidate;
+            break search;
           }
-          return true;
-        });
-        if (y===undefined) continue;
-        labels+=`<text ${fit}data-cmd="plot:edit:${j}" x="${x}" y="${y.toFixed(2)}" font-family="TI-Nspire,Times New Roman,serif" font-size="14.5" fill="${graphColors[j]}" stroke="white" stroke-width="2.2" paint-order="stroke">${escape(title)}</text>`;
-        occupied.push(y);
-        placed=true;
-        break;
+        }
       }
-      if (placed) break;
     }
-    if (!placed&&fallback&&occupied.length<3) {
-      const {x,y}=fallback;
-      labels+=`<text ${fit}data-cmd="plot:edit:${j}" x="${x}" y="${y}" font-family="TI-Nspire,Times New Roman,serif" font-size="14" fill="${graphColors[j]}" stroke="white" stroke-width="2" paint-order="stroke">${escape(title)}</text>`;
+    if (!placed&&occupied.length<3) placed=fallback;
+    if (placed) {
+      const {x,y,w,text}=placed;
+      labels+=`<text aria-label="Edit ${escape(name)}" textLength="${w}" lengthAdjust="spacingAndGlyphs" data-cmd="plot:edit:${j}" x="${x}" y="${y.toFixed(2)}" font-family="TI-Nspire,Times New Roman,serif" font-size="14.5" fill="${graphColors[j]}" stroke="white" stroke-width="2.2" paint-order="stroke">${escape(text)}</text>`;
       occupied.push(y);
+      boxes.push(placed);
     }
   });
   const view={...graph,height:h};

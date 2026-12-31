@@ -6,7 +6,7 @@ test('published pages, terms, source and progress are reachable',async({page:p,r
   for(const file of ['about.html','status.html']) {
     const response=await request.get('./'+file);
     expect(response.status()).toBe(200);
-    expect(await response.text()).toContain('Pyro');
+    expect(await response.text()).toContain('Firebird');
   }
   await expect(p.frameLocator('iframe').locator('[href="./terms.html"]').first()).toBeAttached();
 });
@@ -25,7 +25,7 @@ test('the two separate worker caches boot and reconnect offline',async({page:p,c
   await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
   await f.locator('body').evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
   const scopes=await p.evaluate(async()=>(await navigator.serviceWorker.getRegistrations()).map(r=>new URL(r.scope).pathname).sort());
-  expect(scopes).toEqual(['/firebird-calculator/','/pyro-terminal/']);
+  expect(scopes).toEqual(['/firebird-calculator/','/firebird-calculator/handheld/']);
   await context.setOffline(true);
   await p.reload({waitUntil:'domcontentloaded'});
   await expect(p.locator('#pair-state')).toHaveText('Connected');

@@ -359,3 +359,74 @@ kbd { border: 1px solid #d2dbe6; box-shadow: 0 1px 0 #bec7d2; background: #f8faf
   footer nav { gap:10px; width:auto; }
 }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition: none !important; animation: none !important; } }
+
+.scale-tools {display:flex;align-items:center;flex:none;gap:1px;border-radius:9px;
+  background:#fff;border:1px solid #d9e0eb;box-shadow:0 1px 2px #172f4e08;padding:2px;}
+.scale-tools button {background:none;border:0;display:grid;place-items:center;color:#384861;
+  font:500 19px/1 system-ui,sans-serif;cursor:pointer;width:31px;height:30px;border-radius:6px;padding:0;}
+.scale-tools button.fit {font:570 12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;width:45px;}
+.scale-tools button:hover:not(:disabled) {color:#1351cb;background:#e9f1ff;}
+.scale-tools button:disabled {opacity:.35;cursor:default;}
+.scale-tools input {margin:0 4px;width:clamp(64px,6vw,108px);height:26px;cursor:pointer;accent-color:#1d5fe5;touch-action:pan-y;}
+@media(max-width:1200px) {.scale-tools input {display:none;}}
+@media(max-width:540px) {
+  .scale-tools {border-radius:8px;padding:1px;}
+  .scale-tools button {width:26px;height:30px;}
+  .scale-tools button.fit {width:36px;font-size:11px;}
+}
+
+.views {display:flex;align-items:center;border:1px solid #e3e8f0;border-radius:10px;background:#f1f4f8;padding:3px;flex:none;}
+.views button {color:#52627b;padding:0 14px;height:31px;border-radius:7px;font-size:13px;font-weight:540;}
+.views button:hover {color:#114db6;}
+.views [aria-current] {background:white;color:#1156d9;box-shadow:0 1px 4px #19386321,0 0 1px #15294a12;font-weight:620;}
+.topbar .scale-tools {margin-left:auto;}
+.topbar .account-tools {margin-left:0;}
+.topbar .brand {flex:none;}
+.model {white-space:nowrap;}
+/* Oversized views get their own scroll area. The outer bar, save warnings
+   and Fit stay in reach without scaling the rest of the page. */
+body.magnified {height:100dvh;min-height:0;}
+body.magnified #workspace {min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;place-items:safe center;}
+body.magnified #workspace .stage {flex:none;}
+body.magnified .topbar,body.magnified footer {flex:none;}
+@media(max-width:1160px) {
+  .topbar {gap:14px;padding-inline:20px;}
+  .topbar .account-tools {gap:11px;}
+  .topbar:has(.views:not([hidden])) #save-state {position:absolute;clip-path:inset(50%);}
+  .topbar:has(.views:not([hidden])) #profile span {max-width:9ch;}
+}
+@media(max-width:945px) {
+  .topbar:has(.views:not([hidden])) :is(.model,.divider) {display:none;}
+}
+@media(max-width:800px) {
+  .topbar {gap:10px;padding-inline:13px;}
+  .topbar .account-tools {gap:6px;}
+  .views button {font-size:12px;padding-inline:10px;}
+  .topbar .brand {font-size:19px;gap:4px;}
+  .topbar .brand img {width:29px;height:29px;}
+  .topbar .divider {display:none;}
+  .topbar .model {font-size:12px;}
+}
+@media(max-width:680px) {
+  .topbar .model {display:none;}
+  .topbar:has(.views:not([hidden])) .brand span {display:none;}
+  .topbar:has(.views:not([hidden])) #profile span {position:absolute;clip-path:inset(50%);}
+  .topbar:has(.views:not([hidden])) #profile i {display:block;}
+  .topbar:has(.views:not([hidden])) #profile {width:32px;height:32px;padding:0;}
+}
+@media(max-width:540px){
+  .topbar {gap:6px;padding-inline:8px;}
+  .topbar .views {padding:2px;}
+  .topbar .views button {padding-inline:8px;height:28px;}
+  .topbar .account-tools {gap:3px;}
+  .topbar:has(.views:not([hidden])) .account-tools [data-action=shortcuts] {display:none;}
+  .topbar .brand img {width:25px;height:25px;}
+  .topbar:not(:has(.views:not([hidden]))) .brand span {display:none;}
+}
+@media(max-width:390px) {
+  .topbar {gap:4px;padding-inline:5px;}
+  .topbar:has(.views:not([hidden])) #save {display:none;}
+  .views button {font-size:11px;}
+  .topbar .views button {padding-inline:6px;}
+  .topbar .account-tools {gap:0;}
+}

@@ -78,3 +78,31 @@ test('an equation template can be stored as data, reloaded, recalled and solved 
   assert.equal(readAnswer({v:null,system:['x=1','<html>=2']}),undefined);
   await assert.rejects(solve('system(x=1,)',s));
 });
+
+test('standalone comparisons and decimal boundaries agree with the selected branch',()=>{
+  for (const [expr,wanted] of [
+    ['2+3=5',1],['3<2',0],['not(7>3)',0],['1<2<=2',1],['2=3 or 5=5',1],
+    ['1/10+2/10=3/10',1],['1/10+2/10>3/10',0],['0.1+0.2!=0.3',0],
+    ['0.1+0.2<0.30000001',1],['1E-17=0',0],['9007199254740991<9007199254740992',1],
+    ['when(1/10+2/10=3/10,11,1/0)',11],['piecewise(8,0.1+0.2>0.3,9,)',9]
+  ]) assert.equal(at(expr),wanted,expr);
+  assert.deepEqual(readAnswer({v:0,logical:false}),{v:0,logical:false});
+  assert.equal(answerText({v:1,logical:true}),'true');
+  assert.deepEqual(readAnswer({v:42,logical:true}),{v:42});
+});
+test('named quantities share the scalar engine without shadowing plot and local variables',()=>{
+  const vars={speed2:5,alpha:1/3,x:2,z:3};
+  assert.equal(calculate('speed2*x+z',{vars})[0],13);
+  assert.deepEqual(calculate('SPEED2*x+z',{plot:true,vars,count:3,start:1,step:2}),[8,18,28]);
+  assert.equal(calculate('sumSeq(speed2*j,j,1,3)',{vars})[0],30);
+  assert.equal(calculate('alpha*3',{vars})[0],1);
+  assert.equal(exactValue('alpha+speed2/6',{alpha:'1/3',speed2:'5/1'}),'7/6');
+  const w=blankWorkspace(),s=w.documents[0];
+  s.vars=vars;
+  s.ratios={alpha:'1/3',speed2:'5/1'};
+  s.collections.scores={v:null,list:[3,4]};
+  const saved=restore(JSON.parse(JSON.stringify(w))).documents[0];
+  assert.deepEqual(saved.vars,vars);
+  assert.deepEqual(saved.ratios,s.ratios);
+  assert.deepEqual(saved.collections,s.collections);
+});

@@ -6,7 +6,7 @@ import {decodeFrame,unpack} from '../../wire.js';
 import {fileURLToPath} from 'node:url';
 
 export function simulator(model) {
-  const exe=fileURLToPath(new URL('./target/debug/pyro-handheld-sim'+(process.platform==='win32'?'.exe':''),import.meta.url));
+  const exe=fileURLToPath(new URL('./target/debug/firebird-handheld-sim'+(process.platform==='win32'?'.exe':''),import.meta.url));
   const processHandle=spawn(exe,[model],{stdio:['pipe','pipe','inherit']});
   const lines=createInterface({input:processHandle.stdout})[Symbol.asyncIterator]();
   async function ask(message) {
