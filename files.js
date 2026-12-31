@@ -5,8 +5,9 @@ import {glyph} from './icons.js';
 const prefix='pyro.files.1.';
 const safe=id=>typeof id==='string'&&/^[a-f0-9-]{12,40}$/.test(id);
 export const validFile=v=>v&&safe(v.id)&&typeof v.name==='string'&&!!v.name.trim()&&v.name.length<=64&&
-  !/[\x00-\x1f\\/]/.test(v.name)&&Number.isSafeInteger(v.date)&&
-  (v.type==='folder'||v.type==='note'&&typeof v.text==='string'&&v.text.length<=60000&&(!v.parent||safe(v.parent)));
+  !/[\x00-\x1f\\/\u202a-\u202e\u2066-\u2069]/.test(v.name)&&Number.isSafeInteger(v.date)&&
+  (v.trash===undefined||typeof v.trash==='boolean')&&v.name!=='.'&&v.name!=='..'&&
+  (v.type==='folder'&&!v.parent||v.type==='note'&&typeof v.text==='string'&&v.text.length<=60000&&(!v.parent||safe(v.parent)));
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(x=>x.toString(16).padStart(2,'0')).join('');
 export function fileManager({make,open,show,toast,tool}) {
   const files=make('files','Files',`<div class="file-tools">
@@ -17,6 +18,7 @@ export function fileManager({make,open,show,toast,tool}) {
   <form class="folder-name" hidden><input maxlength="64" autocomplete="off" required aria-label="Folder name" placeholder="Folder name"><button type="submit">Save</button><button type="button">Cancel</button></form>
   <div class="file-area"><nav aria-label="Folders"></nav><div class="folder-right">
     <div class="file-path"></div><div class="file-list"></div>
+    <div id="trash-confirm" hidden><p></p><button type="button">Cancel</button><button type="button">Delete permanently</button></div>
     <p class="file-count"></p>
   </div></div><p class="file-info">Plain text on this browser, shared across calculator profiles.</p>`,628,416,.66,.4);
   const editor=make('notes','Notepad',`<div class="file-tools">
@@ -31,7 +33,30 @@ export function fileManager({make,open,show,toast,tool}) {
   const title=editor.querySelector('input'),text=editor.querySelector('textarea'),parent=editor.querySelector('select');
   const status=editor.querySelector('[role=status]');
   const index=new Map();
-  let current,folder='',editing='',saved=true,available=true,conflict=false;
+  let current,folder='',editing='',saved=true,downloaded=false,available=true,conflict=false;
+  const confirmation=$('#trash-confirm');
+  function different(item) {
+    try {
+      const raw=localStorage.getItem(prefix+item.id);
+      return raw===null?!!item.name:raw!==JSON.stringify(item);
+    } catch {return false;}
+  }
+  function removeItem(item) {
+    const [cancel,remove]=confirmation.querySelectorAll('button');
+    confirmation.hidden=false;
+    confirmation.querySelector('p').textContent='Delete “'+item.name+'” from this browser? This cannot be undone.';
+    cancel.onclick=()=>{confirmation.hidden=true;};
+    remove.onclick=()=>{
+      if (!item.trash || different(item)) {toast('This item changed. Check Trash again.');refresh();draw();return;}
+      try {
+        localStorage.removeItem(prefix+item.id);
+        index.delete(item.id);
+        draw();
+        toast('Deleted from this browser.');
+      } catch {toast('Storage is unavailable.');}
+    };
+    cancel.focus();
+  }
   const folders=()=>[...index.values()].filter(v=>v.type==='folder'&&!v.trash);
   function refresh() {
     try {
@@ -49,7 +74,7 @@ export function fileManager({make,open,show,toast,tool}) {
     if (!validFile(v)) {toast('Use a title without slashes or line breaks.');return false;}
     try {
       localStorage.setItem(prefix+v.id,JSON.stringify(v));
-      index.set(v.id,v);
+      index.set(v.id,v);available=true;
       return true;
     } catch {
       available=false;
@@ -73,9 +98,10 @@ export function fileManager({make,open,show,toast,tool}) {
     form.hidden=false;name.focus();name.select();
   }
   function draw() {
+    confirmation.hidden=true;
     const dirs=folders().sort((a,b)=>a.name.localeCompare(b.name));
     if(folder&&folder!=='trash'&&!dirs.some(d=>d.id===folder))folder='';
-    const parentId=current?.parent??'';
+    const parentId=!saved?parent.value:current?.parent??'';
     parent.replaceChildren(new Option('My notes',''),...dirs.map(v=>new Option(v.name,v.id)));
     parent.value=dirs.some(d=>d.id===parentId)?parentId:'';
     nav.replaceChildren(row('','My notes','notes',()=>enter('')),
@@ -91,14 +117,15 @@ export function fileManager({make,open,show,toast,tool}) {
       const action=()=>{
         if(item.trash) {
           const next={...item,trash:false};
-          if (next.parent&&index.get(next.parent)?.trash)next.parent='';
+          if (different(item)) {toast('This item changed. Check the folder again.');refresh();draw();return;}
+          if (next.parent&&(!index.has(next.parent)||index.get(next.parent).trash))next.parent='';
           if(store(next))draw();
         } else if (item.type==='folder') enter(item.id);
         else if(canLeave())edit(item);
       };
       const file=row(null,item.name,item.type==='note'?'document':'folder',action);
       group.append(file);
-      if(item.trash)group.append(row(null,'Restore',null,action));
+      if(item.trash)group.append(row(null,'Restore',null,action),row(null,'Delete…',null,()=>removeItem(item)));
       else if(item.type==='folder') {
         group.append(row(null,'Rename',null,()=>rename(item)));
         group.append(row(null,'Trash',null,()=>{
@@ -117,34 +144,39 @@ export function fileManager({make,open,show,toast,tool}) {
       list.append(empty);
     }
     $('.file-count').textContent=items.length+' item'+(items.length===1?'':'s');
-    if(!available) $('.file-info').textContent='Browser storage is unavailable. Download notes before closing.';
+    $('.file-info').textContent=available?'Plain text on this browser, shared across calculator profiles.':'Browser storage is unavailable. Download notes before closing.';
   }
   function edit(item,initial='') {
     current=item??{type:'note',parent:folder==='trash'?'':folder,id:newId(),date:Date.now(),name:'',text:initial};
-    saved=true;conflict=false;
+    saved=true;downloaded=false;conflict=false;
     title.value=current.name;text.value=current.text;
     draw();show('notes');
     status.textContent=item?'Saved on this browser':'Shared on this browser · Download a copy to keep it.';
-    if(!item&&initial)save();
+
     text.focus();text.setSelectionRange(text.value.length,text.value.length);
   }
   function save() {
     if (!current) return;
     // Never let an old editor silently replace an edit in another tab.
-    if (conflict) {
-      current={...current,id:newId()};
+    downloaded=false;
+    const copied=conflict||different(current);
+    if (copied) {
+      current={...current,id:newId(),name:''};
       title.value=(title.value||'Untitled').slice(0,55)+' (copy)';
       conflict=false;
-      toast('Another tab edited this note. Your changes were saved separately.');
+
     }
     const next={...current,name:title.value.trim()||'Untitled',text:text.value,parent:parent.value,date:Date.now()};
     saved=store(next);
     status.textContent=saved?'Saved on this browser · '+text.value.length+' characters':'Unsaved · Download this note before leaving.';
-    if(saved){current=next;draw();}
+    if(saved){
+      current=next;draw();
+      if (copied) toast('Another tab changed this note. Your edit was saved as a copy.');
+    }
   }
   function canLeave() {
-    if(!saved){toast('Download the unsaved note before opening another one.');show('notes');}
-    return saved;
+    if(!saved&&!downloaded){toast('Download the unsaved note before opening another one.');show('notes');}
+    return saved||downloaded;
   }
   title.oninput=text.oninput=parent.onchange=save;
   $('button[data-new=folder]').onclick=()=>rename();
@@ -158,6 +190,7 @@ export function fileManager({make,open,show,toast,tool}) {
   $('button[data-new=note]').onclick=editor.querySelector('[data-file=new]').onclick=create;
   editor.querySelector('[data-file=trash]').onclick=()=>{
     if(!current||!canLeave())return;
+    if (conflict||different(current)) return toast('Another tab changed this note. Open its latest copy first.');
     if(!index.has(current.id)||store({...current,trash:true})) {
       edit();enter('trash');show('files');
     }
@@ -167,7 +200,8 @@ export function fileManager({make,open,show,toast,tool}) {
     a.href=URL.createObjectURL(new Blob([text.value],{type:'text/plain;charset=utf-8'}));
     a.download=(title.value.trim().replace(/[^a-z0-9 _-]/ig,'_')||'Note')+'.txt';
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-    saved=true;
+    downloaded=true;
+    if (!saved) status.textContent='Download requested · Check your copy before closing.';
   };
   const input=$('#read-text');
   $('[data-file=import]').onclick=()=>{if(canLeave())input.click();};
@@ -184,10 +218,13 @@ export function fileManager({make,open,show,toast,tool}) {
   };
   addEventListener('storage',e=>{
     if(e.key&&!e.key.startsWith(prefix))return;
-    if(current&&(!e.key||e.key===prefix+current.id))conflict=true;
+    if(current&&(!e.key||e.key===prefix+current.id)&&different(current)){
+      conflict=true;
+      status.textContent='Changed in another tab · Your next edit will save as a copy.';
+    }
     refresh();draw();
   });
-  addEventListener('beforeunload',e=>{if(!saved){e.preventDefault();e.returnValue=true;}});
+  addEventListener('beforeunload',e=>{if(!saved&&!downloaded){e.preventDefault();e.returnValue=true;}});
   return {
     open(id) {
       refresh();

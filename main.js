@@ -40,6 +40,9 @@ function change(state) {
   else {
     syncView();
     focusCalculator();
+    if (pending && state.on && state.dialog && pending.tool==='boot-options') {
+      clearTimeout(toolTimer);pending=null;
+    }
     if (pending && state.on && !state.dialog) {
       const task=pending;
       pending=null;

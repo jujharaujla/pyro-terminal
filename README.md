@@ -1,8 +1,14 @@
 # Pyro
 
-[Open the terminal](https://jujharaujla.github.io/pyro-terminal/) · [Progress and gaps](https://jujharaujla.github.io/pyro-terminal/status.html) · [Terms and privacy](https://jujharaujla.github.io/pyro-terminal/about.html)
+[Open Pyro Desktop](https://jujharaujla.github.io/pyro-terminal/) · [Progress and gaps](https://jujharaujla.github.io/pyro-terminal/status.html) · [Terms and privacy](https://jujharaujla.github.io/pyro-terminal/about.html)
 
-Pyro puts three browser tools behind a small keyboard-driven launcher. Open an app with the arrow keys and Enter, press a number, or type a command and press Enter. The prompt understands a fixed list of commands. It does not execute shell code.
+A student desktop with a working graphing calculator, original apps and a terminal. Open it immediately in a browser. On the desktop, press 1 for the calculator or open **Programs → Adding fractions**. Press Enter to evaluate and switch to Studio without losing the calculation.
+
+The window manager supports dragging, resizing, zoom, minimizing and focus switching. The wallpaper is drawn with Canvas. A phone uses the same windows one at a time. Open **Settings** to pick a theme, hide the welcome window or start directly in a classic view. [Classic terminal](https://jujharaujla.github.io/pyro-terminal/#home).
+
+## Start here
+
+Three different views share a single emulator session.
 
 | Key | Command | App |
 | --- | --- | --- |
@@ -12,6 +18,14 @@ Pyro puts three browser tools behind a small keyboard-driven launcher. Open an a
 | | `usb` | [Handheld USB](https://jujharaujla.github.io/pyro-terminal/#usb) opens the browser’s device picker on request. |
 
 The Pyro logo returns to the prompt. Try `help`, `status`, `clear`, `progress` or `source`. All three views reuse one calculator iframe. If a calculator is already open in a different tab, choose **Help → Open Pyro controller** in that calculator to attach a keypad without starting a second instance.
+
+## Programs and boot options
+
+- [Programs](https://jujharaujla.github.io/pyro-terminal/#desktop/programs) includes practice problems and two original ARM puzzles. Beam Grove uses mirrors to guide a beam. Number Hop asks you to find a path to a sum. Use the arrows and Enter, R to retry and Esc to exit to your work.
+- Both games run inside the Firebird worker. The [native game pack](https://jujharaujla.github.io/pyro-terminal/pyro-samples.zip) includes source, controls, credits and experimental builds for an already compatible Ndless environment. The two games ran through 22 matching frames between Firebird and a separate ARM926 test harness with simulated I/O. Real hardware is unverified.
+- [Boot options](https://jujharaujla.github.io/pyro-terminal/#desktop/boot) switches existing setups or configures a default for sign-in. The standard and Ndless groups are separate user-supplied configurations. Pyro does not install Ndless. The built-in calculator starts without any of these files.
+- The catalog compares user-selected files locally against 43 CX II series releases referenced by [TI-Planet](https://tiplanet.org/forum/archives_list.php?cat=OS+Nspire). A matching file is not a license. Use only software you are authorized to use with emulators.
+- **Files** stores plain-text notes in this browser, shared across local calculator profiles. Export important work before clearing browser storage.
 
 ## A short lesson
 

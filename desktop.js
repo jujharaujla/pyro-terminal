@@ -54,7 +54,7 @@ const nav=`<canvas id="wall" aria-hidden="true"></canvas><div id="bounds" aria-h
 <div class="pop" id="help-menu" hidden>
   <button data-open="guide">Getting started</button>
   <button data-tool-open="shortcuts">Calculator keys</button>
-  <button data-open="boot">About firmware</button><hr>
+  <button data-open="boot">Boot options</button><button data-tool-open="os-versions">CX II OS versions…</button><hr>
   ${external('./status.html','Project & progress')}
   ${external('./about.html','Terms & privacy')}
   ${external('https://github.com/jujharaujla/pyro-terminal','Source code')}
@@ -263,7 +263,7 @@ export function desktop({launch,classic,tool,example,game,release,preferences:pr
       wm.show(id);
     } else if(id==='notes'||id==='files') files.open(id);
     else if (id==='programs') {wm.show(id);games.open();}
-    else if(id==='boot') tool('firmware');
+    else if(id==='boot') tool('boot-options');
     else if (wm.windows.has(id)) wm.show(id);
   }
   return {open,setEnabled,toast,files,games,windowKey:key=>wm.active==='session'&&wm.windowKey(key),get enabled(){return wm.enabled;},get active(){return wm.active;},
