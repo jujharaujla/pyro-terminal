@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 const root=fileURLToPath(new URL('..',import.meta.url));
 const kit=process.argv.includes('--offline-kit');
 const app=kit?join(root,'pyro-terminal'):process.argv.includes('--dist')?join(root,'dist'):root;
-const firebird=kit?join(root,'firebird-calculator'):resolve(process.env.FIREBIRD_ROOT||join(root,'../ti-nspire-browser/dist'));
+const firebird=kit?join(root,'firebird-calculator'):resolve(process.env.FIREBIRD_ROOT||
+  join(root,'calculator',process.argv.includes('--dist')?'dist':'web'));
 const port=Number(process.env.PYRO_PORT??8791);
 if (!Number.isInteger(port)||port<1||port>65535) throw Error('Use a PYRO_PORT between 1 and 65535.');
 const types={'.js':'text/javascript','.html':'text/html','.css':'text/css','.svg':'image/svg+xml',

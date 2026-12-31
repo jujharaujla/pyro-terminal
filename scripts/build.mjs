@@ -1,8 +1,17 @@
+import {execFileSync} from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
+
+// The two public site roots share an origin, but keep separate asset caches.
+if (!process.env.FIREBIRD_ROOT) {
+  const pack=process.argv.includes('--archive');
+  const run=(...args)=>execFileSync(process.execPath,args,{cwd:'calculator',stdio:'inherit'});
+  if(pack)run('scripts/portable.mjs');
+  run('scripts/build.mjs',...(pack?['--archive']:[]));
+}
 
 const scripts=['commands','keypad','link','main','studio','compare','usb','wire','handheld','icons','landscape','windows','desktop','files','programs'].map(name=>name+'.js');
 const styles=['style','workspace','info','desktop'].map(name=>name+'.css');

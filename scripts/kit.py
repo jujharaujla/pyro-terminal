@@ -10,7 +10,7 @@ import zipfile
 
 root = Path(__file__).resolve().parents[1]
 pyro = root / "dist"
-firebird = Path(os.environ.get("FIREBIRD_ROOT", root.parent / "ti-nspire-browser/dist")).resolve()
+firebird = Path(os.environ.get("FIREBIRD_ROOT", root / "calculator/dist")).resolve()
 output = root / "kit/pyro-offline.zip"
 entries = {}
 
@@ -55,7 +55,11 @@ for name in ("firebird-source.tar.gz", "firebird-offline.zip"):
 # user imports, application state and all development dependencies.
 paths = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
 for path in filter(None, paths):
-    if path in (".gitignore", ".nojekyll", "pyro-samples.zip"):
+    # The corresponding source for the bundled calculator already travels
+    # inside firebird-source.tar.gz. Do not duplicate it or collect builds.
+    if path.startswith(("calculator/", "docs/")):
+        continue
+    if path in (".gitignore", ".gitattributes", ".nojekyll", "pyro-samples.zip"):
         continue
     if (not re.fullmatch(r"(?:(?:scripts|tests|tests/handheld-sim|tests/handheld-sim/src)/)?"
                          r"(?:LICENSE|[\w.-]+\.(?:m?js|css|html|svg|py|md|rs|toml|lock|json|txt))", path)

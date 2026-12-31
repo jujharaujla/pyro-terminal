@@ -10,14 +10,20 @@
   },
   "scripts": {
     "start": "node scripts/serve.mjs",
+    "start:release": "node scripts/serve.mjs --dist",
     "build": "node scripts/build.mjs",
-    "kit": "npm run build && python3 scripts/kit.py",
+    "kit": "node scripts/build.mjs --archive && python3 scripts/kit.py",
+    "test:calculator": "node --test --test-concurrency=1 calculator/tests/*.test.js",
+    "test:calculator:e2e": "cd calculator && playwright test --workers=1",
+    "check:calculator": "node scripts/check-calculator.mjs",
     "test": "node --test tests/*.test.js",
     "test:sim": "cargo build --locked --manifest-path tests/handheld-sim/Cargo.toml && node --test tests/handheld-sim/check.mjs",
     "test:e2e": "playwright test --workers=1",
-    "verify": "npm run build && npm test && npm run test:e2e"
+    "verify": "npm run build && npm test && npm run test:calculator && npm run test:e2e",
+    "verify:all": "npm run kit && npm test && npm run test:calculator && npm run test:e2e && npm run test:calculator:e2e"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.1"
+    "@playwright/test": "1.66.1",
+    "esbuild": "0.28.2"
   }
 }

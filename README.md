@@ -52,23 +52,33 @@ The client uses the [protocol documented by MattFor](https://github.com/MattFor/
 
 [Download the two-app offline kit](https://jujharaujla.github.io/pyro-terminal/pyro-offline.zip) for a computer with Node.js 20 or newer. Extract the entire folder, run `node start.mjs` in it and open the local URL it prints. The loopback server and both sites work without installing dependencies. With the same browser, profile, hostname and port, you can come back to your saved documents. Saves are separate from the hosted site. For just the calculator, [download the standalone ZIP](https://jujharaujla.github.io/firebird-calculator/firebird-offline.zip) and open the extracted index.html.
 
-To package a kit from reviewed release files, run `npm run kit` with Python 3.10 or later, Git, Node and the Firebird release described below. The script checks static files against the two service-worker manifests and includes the calculator's source archive, Pyro source, GPL and notices. It writes `kit/pyro-offline.zip` separately from the site build. Copy it alongside dist/index.html when deploying a release.
+Run `npm run kit` in a Git checkout after installing the development dependencies below. Packaging also requires Python 3.10 or newer, tar and zip. The script verifies both service-worker manifests, packages the source and license notices and writes `kit/pyro-offline.zip` separately from the site. Copy it alongside dist/index.html when deploying a release.
 
 ## Development
 
-Use Node.js 20 or later. Both apps need to share the same origin and serve their expected sibling paths. Supply a built calculator release **3.8 or later** at `../ti-nspire-browser/dist`. You can also point `FIREBIRD_ROOT` at a local checkout of the [published calculator](https://github.com/jujharaujla/firebird-calculator) or build the [corresponding source](https://jujharaujla.github.io/firebird-calculator/firebird-source.tar.gz) with `npm ci` and `npm run release`.
+### Run from a single checkout
+
+Install Node.js 20 or later. Everything needed for a first run ships in the repository, including the compiled WebAssembly emulator and the original built-in calculator program. No npm dependencies, account, license file or other repository are required for this step.
 
 ```sh
-npm ci --ignore-scripts
+git clone https://github.com/jujharaujla/pyro-terminal.git
+cd pyro-terminal
 npm start
 ```
 
-Open [localhost](http://127.0.0.1:8791/pyro-terminal/). The server listens on loopback only. Set `PYRO_PORT` to change the port. The production build has no runtime package dependencies.
+Open [Pyro on localhost](http://127.0.0.1:8791/pyro-terminal/). The server listens on loopback only. Set `PYRO_PORT` to change the port. Edit the desktop at the root or the calculator in [calculator/web](./calculator/web), then reload. Restart after adding a new file. Use a separate port when testing release builds so a development tab cannot pick up an older service worker.
+
+### Test and package
 
 ```sh
+npm ci --ignore-scripts
 npx playwright install chromium firefox webkit
 npm run verify
 ```
+
+`npm run verify` builds both sites using tar, runs both Node.js suites and exercises Pyro in three browser engines. `npm run verify:all` also creates the offline kit and exercises the calculator's full browser suite. `npm run start:release` serves the built sites. No development dependencies ship with the apps.
+
+The [calculator source](./calculator/) includes upstream Firebird, the browser bridge, our ARM firmware, rebuild instructions and test fixtures. `npm run check:calculator` compares the checkout against the file digests in [calculator-release.json](./calculator-release.json). Use that optional check before edits or after a release sync. Maintainers can refresh a clean calculator subtree with `python3 scripts/sync-calculator.py /path/to/reviewed-release` after running `npm run release` in the source project. A local `FIREBIRD_ROOT` override points the launcher at an already-built sibling site for integration testing.
 
 To add an independent simulated CX II with Rust and Cargo installed, run the following locally. The development helper wraps the in-memory nspire-sim implementation. It tests CX II, CAS, T and T CAS profiles through the browser client's transport. The browser integration uses only loopback origins. The Rust helper and simulator stay out of the website.
 
@@ -79,7 +89,7 @@ PYRO_SIM=1 npm run test:e2e -- tests/paired-device.spec.js
 
 To test against an already deployed site, set `PYRO_URL` to the complete HTTPS or localhost URL including the final slash. Set `PW_CHANNEL=chrome` to use installed Chrome. The tests use simulated USB devices and fresh browser profiles. Never include personal files in a fixture.
 
-`npm run build` emits an allowlisted static site under `dist/`. Publish only that directory at `/pyro-terminal/`. Keep the calculator release at `/firebird-calculator/`. Each worker caches its own versioned static assets. Visit both once online before using offline. Clearing site data can erase saved work.
+`npm run build` emits two allowlisted static sites. Publish `dist/` at `/pyro-terminal/` and `calculator/dist/` at `/firebird-calculator/` on the same origin. Keep both source directories off the web server. Each worker caches its own versioned static assets. Visit both once online before using offline. Clearing site data can erase saved work.
 
 ## Connection and privacy
 
