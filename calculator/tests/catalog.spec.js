@@ -78,7 +78,9 @@ test('Catalog template and symbol palettes share the regular expression editor',
   await expect(entry(p)).toHaveAttribute('aria-valuetext','π');
   await press(p,'Enter');
   await expect(output(p)).toHaveText('3.141592654');
-  await press(p,'F5','1','s','s','s','s');
+  await press(p,'F5','1','s','s','s','s','s');
+  await expect(row(p)).toHaveAttribute('aria-label','simult(');
+  await press(p,'s');
   await expect(row(p)).toHaveAttribute('aria-label','sin(');
   await press(p,'Enter','0',')','Enter');
   await expect(output(p)).toHaveText('0');

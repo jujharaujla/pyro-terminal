@@ -43,7 +43,7 @@ test('Define and DelVar on the LCD, Variables, multiple parameters, exact answer
   await fails(p,'volumesphere(3)','Unknown function');
   await press(p,'Control+ArrowLeft');
   await answer(p,'volumesphere(3)','113.0973355');
-  await press(p,'F4','1','2');
+  await press(p,'F4','1','3');
   await expect(p.locator('.entry')).toHaveAttribute('aria-valuetext','DelVar ');
   await answer(p,'volumesphere');
   await fails(p,'volumesphere(3)','Unknown function');

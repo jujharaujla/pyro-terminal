@@ -6,7 +6,25 @@ Firebird runs a graphing calculator in your browser. It opens directly to a CX I
 
 The built-in calculator boots an original ARM program inside the Firebird emulator. The browser draws its application screens. For a compatible TI operating system and `.tns` files, choose **Use my firmware** with your own authorized, matching images. The site includes no TI software, access keys or user documents. This independent project has no affiliation with or endorsement from Texas Instruments.
 
-## New in 3.9
+## Scratchpad in Firebird 4.0
+
+Press **A**, then **Menu** or **F4**. Use a number or the arrows to choose from nine groups. Left returns to a parent menu. The wizards open on the LCD. In a template, **Tab** moves between fields. **Ctrl+=** opens comparisons.
+
+| Try this | What to look for |
+| --- | --- |
+| **Menu → 3 → 2**, Enter, type `2x+y=1`, Tab, `x-y=0`, Enter | Two stacked equations and an exact solution of `{1/3,1/3}` in Auto. |
+| **Menu → 7 → 1 → 1** | Choose rows and columns, then fill the matrix using the arrows. Try `det([[1,2][3,4]])` for −2. |
+| `f1(x):=piecewise(-x,x<0,x^2,x≥0)` | **F2** opens its graph. **Ctrl+T** checks the values, including the join at zero. Use the two-piece template again in a row to add a piece. An empty final condition means otherwise. |
+| `sum(seq(1/n,n,1,3))` | The list is `{1,1/2,1/3}` and the sum is `11/6`. The sequence leaves an existing n alone. |
+| `binomPdf(5,0.5,2)` | The probability of exactly two successes is 0.3125. **Menu → 5 → 5** opens the distribution wizards. |
+| **Menu → 6 → 1 → 1** | Run one-variable statistics on `{2,4,6,8}`, then tap a result to reuse it. |
+| **Menu → 8 → 1** | In Finance Solver, enter `60` for N, `6` for I%, `12000` for PV, `0` for FV, and `12` for PpY and CpY. Choose END. Press Enter on Pmt. Esc returns to Calculate, where `round(tvm.pmt,2)` gives −231.99. |
+
+The built-in calculator supports numeric systems with a unique solution, real matrices up to 10 × 10, lists of up to 100 values and polynomials of degree 10 or less. Branches are evaluated on demand in the ARM guest. Outside a function's domain, undefined samples produce gaps. All answers are subject to expression length and calculation limits. Complex arithmetic covers a subset of operations. Selecting a CAS faceplate leaves these features unchanged.
+
+See the [CX II handheld guide](https://education.ti.com/-/media/TI-Nspire_CXII-HH_Guidebook_EN.pdf), [non-CAS command reference](https://education.ti.com/-/media/TI-Nspire_Reference_Guide_EN_GB.pdf) and [TI's linear systems walkthrough](https://education.ti.com/en/customer-support/knowledge-base/ti-nspire-family/product-usage/24770) for device workflows. This independent implementation covers a subset.
+
+## Boot and sample programs
 
 - **Boot options** on the calculator LCD opens the built-in calculator or switches between your authorized local setups. Choose **On startup** to resume the last one, choose a default, or ask every time the profile opens. Existing saves are kept in place. Extra setups have separate flash, session and recovery records.
 - **OS versions** references 43 CX II, CX II CAS and CX II-T update files from the [TI-Planet archive](https://tiplanet.org/forum/archives_list.php?cat=OS+Nspire). The file picker checks your own file on-device. A fingerprint match identifies the archived copy. It does not establish authenticity or permission. Neither OS packages nor ROMs are bundled.
@@ -28,7 +46,7 @@ Switch faceplates in **Home → Settings → Handheld Setup**. The Firebird for 
 
 - **A** opens Scratchpad Calculate. Try `1/2+1/3` for a stacked `5/6`. In Auto, integer arithmetic preserves supported rational results, including stored variables. A decimal input or **Ctrl+Enter** requests an approximation. **Home → 5 Settings → 2 Document Settings** changes calculation mode, angle units, exponent format and precision. From the Scratchpad column, move right before entering a number to use a Documents shortcut.
 - **Ctrl+÷** inserts a fraction, **Ctrl+x²** a square root. Use the template key for more, then Tab or the arrows to move between fields. The expression `2(3+4)` gives 14. Enter `x:=5` and then `x+2` to reuse a variable. Up recalls an earlier expression.
-- **Define** numeric functions with **Menu → 1 → 1** in Calculate. Try [TI’s example](https://education.ti.com/en/customer-support/knowledge-base/ti-nspire-family/product-usage/25130) `Define volumesphere(r)=4/3*pi*r^3` and then `volumesphere(3)`. You can also use `f(x):=x^2+1/3` and `g(a,b):=f(a)*b`. **var** or **F6** inserts saved names. **Menu → 1 → 2** inserts DelVar. The names f1 through f99 link directly to Graphs. Definitions take up to six parameters and are shared within one problem. Recursive definitions and very long expansions are unsupported.
+- **Define** numeric functions with **Menu → 1 → 1** in Calculate. Try [TI’s example](https://education.ti.com/en/customer-support/knowledge-base/ti-nspire-family/product-usage/25130) `Define volumesphere(r)=4/3*pi*r^3` and then `volumesphere(3)`. You can also use `f(x):=x^2+1/3` and `g(a,b):=f(a)*b`. **var** or **F6** inserts saved names. **Menu → 1 → 2** recalls a definition and **Menu → 1 → 3** inserts DelVar. The names f1 through f99 link directly to Graphs. Definitions take up to six parameters and are shared within one problem. Recursive definitions and very long expansions are unsupported.
 - **Sum**, **Product**, **Definite integral** and **Derivative** accept ordinary expressions. Start with the body and use Tab through the remaining fields. Try `sumSeq(n,n,3,7)` for 25, `prodSeq(n,n,1,5)` for 120, `nInt(sin(x),x,0,π)` for 2 in radians, or `nDerivative(x^3,x=3,2)` for 18. Numeric derivatives support orders 1 and 2. Use a finite interval for integrals. The evaluator bounds nested work and can reject discontinuous or slow calculations.
 - **Up** selects an earlier expression. Press **Right** for its result and **Enter** to insert it. **Esc** restores an unfinished entry. Use Shift and the arrows to select part of an expression, then Ctrl+C, X or V on the handheld. **Menu → 1 → 5** clears this page’s history. **Ctrl+Z** immediately afterwards restores the entries.
 - **B** opens Scratchpad Graph. Enter `x^2` and press Enter. **Ctrl+G** toggles the entry line, Tab starts the next function and **Ctrl+T** shows a table beside the graph. Use **Menu → 4 → 1** for the window, **5 → 1** from Menu for Trace or **6 → 1** for a zero. Set the two bounds with arrows and Enter or tap twice on the plot. For numerical bounds tap the small curve icon. Check results on continuous intervals. Sampling can miss narrow features.
@@ -47,7 +65,7 @@ Switch faceplates in **Home → Settings → Handheld Setup**. The Firebird for 
 - **Slide across the center of the touchpad** to move a pointer over the LCD. Tap the center or press Enter to select and Esc to hide the pointer. A stationary press still acts as Select. Use **Handheld Setup → Pointer speed** to change the sensitivity.
 - Use **F1** for Home, **F2** for Scratchpad, **F3** for documents, **F4** for the current menu and **F5** for the catalog. Tap **ctrl** once to use a blue key label. Home Settings also offers Handheld Setup, profile access and storage.
 
-The built-in engine uses finite-precision real arithmetic with bounded exact fractions. It does not provide symbolic CAS, a complete TI programming environment, sensor drivers or exam approval. The interface follows the handheld guide. Features vary from physical handhelds. Verify important answers.
+The built-in engine uses finite-precision numerical arithmetic with bounded exact fractions. It does not provide symbolic CAS, a complete TI programming environment, sensor drivers or exam approval. The interface follows the handheld guide. Features vary from physical handhelds. Verify important answers.
 
 ## Local profiles and backups
 

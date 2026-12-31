@@ -62,7 +62,7 @@ test('nested radicals, exponent, deletion, undo and parameter templates',async({
   await expect(output(p)).toHaveText('3');
   await key(p,'template','6','8','Tab','2','Enter');
   await expect(output(p)).toHaveText('3');
-  await key(p,'template','ArrowDown','ArrowDown','ArrowDown','Enter','7',',','2','Enter');
+  await key(p,'menu','5','3','7',',','2','Enter');
   await expect(output(p)).toHaveText('21');
 });
 

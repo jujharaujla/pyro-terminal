@@ -210,7 +210,7 @@ static double derivative(unsigned mark, double point, double order) {
             unsigned id = (unsigned)code[i].value;
             stack[top++] = (Jet){variables[id], id == letter, 0};
         } else {
-            if (op >= BLOCK) { fail(NO_DERIVATIVE); return NAN; }
+            if (op >= BLOCK || op == DMS) { fail(NO_DERIVATIVE); return NAN; }
             int two = two_args(op);
             if (top < (unsigned)(1+two)) { fail(SYNTAX); return NAN; }
             Jet b = two ? stack[--top] : constant(0);

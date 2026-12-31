@@ -33,10 +33,10 @@ enum Op {
     SIN, COS, TAN, ASIN, ACOS, ATAN, SINH, COSH, TANH, SQRT, CBRT, ABS,
     LN, LOG, EXP, FLOOR, CEIL, ROUND, SIGN, DEG, RADIAN, LOG2_, TRUNC,
     FRAC, SEC, CSC, COT, ASINH, ACOSH, ATANH, SECH, CSCH, COTH,
-    ASEC, ACSC, ACOT, ASECH, ACSCH, ACOTH,
+    ASEC, ACSC, ACOT, ASECH, ACSCH, ACOTH, DEG_INPUT, DMS, NOT_,
     ROOT, MIN, MAX, HYPOT, MOD, NCR, NPR, ATAN2_, LOGBASE, GCD, LCM,
-    REMAIN, INTDIV, PLACES,
-    BLOCK, SUM, PRODUCT, INTEGRAL, DERIVATIVE, SUBSTITUTE
+    REMAIN, INTDIV, PLACES, LT, LE, EQ, NE, GE, GT, AND, OR,
+    BLOCK, SUM, PRODUCT, INTEGRAL, DERIVATIVE, SUBSTITUTE, PIECEWISE, WHEN
 };
 typedef struct { const char *name; enum Op op; } Function;
 static const Function functions[] = {
@@ -53,13 +53,14 @@ static const Function functions[] = {
     {"npr", NPR}, {"atan2", ATAN2_}, {"gcd", GCD}, {"lcm", LCM},
     {"sumseq", SUM}, {"prodseq", PRODUCT}, {"sum", SUM}, {"product", PRODUCT},
     {"nint", INTEGRAL}, {"integral", INTEGRAL}, {"nderivative", DERIVATIVE},
-    {"derivative", DERIVATIVE}, {"at", SUBSTITUTE}
+    {"derivative", DERIVATIVE}, {"at", SUBSTITUTE}, {"degree", DEG_INPUT}, {"dms", DMS},
+    {"piecewise", PIECEWISE}, {"when", WHEN}, {"not", NOT_}
 };
 typedef struct { enum Op op; uint16_t end, letter; double value; } Instruction;
 static Instruction code[LIMIT];
 static char input[LIMIT];
 static const char *p;
-static unsigned used, depth, bound;
+static unsigned used, depth, bound, conditional_depth, predicate_depth;
 static int budget;
 static double variables[26], scale;
 static enum Error err;
@@ -95,7 +96,7 @@ static void variable(unsigned letter) {
     if (bound & (1u << letter)) emit(VARIABLE, letter);
     else {
         double value = io->vars[letter];
-        if (!isfinite(value)) fail(UNDEFINED);
+        if (!isfinite(value) && !conditional_depth) fail(UNDEFINED);
         emit(CONST, value);
     }
 }
@@ -168,14 +169,82 @@ static void number(void) {
     emit(CONST, value);
 }
 
+// Each conditional is a header followed by one block per argument. Parse
+// every argument once, but execute only the selected value at each point.
+// Nested expressions and integration use the same instruction budget.
+static int comparison(void) {
+    if (eat('<')) {
+        if (eat('=')) return LE;
+        if (eat('>')) return NE;
+        return LT;
+    }
+    if (eat('>')) return eat('=') ? GE : GT;
+    if (eat('=')) { eat('='); return EQ; }
+    if (peek() == '!' && p[1] == '=') { p += 2; return NE; }
+    return 0;
+}
+static void condition(void) {
+    ++predicate_depth;
+    unsigned disjunctions = 0, conjunctions = 0;
+    while (!err) {
+        expression(0);
+        unsigned links = 0;
+        int op = comparison();
+        while (op && !err) {
+            expression(0);
+            if (err) break;
+            int next = comparison();
+            // For a < b <= c, keep b for the second comparison.
+            emit((enum Op)op, next ? 1 : 0);
+            ++links;
+            op = next;
+        }
+        while (links > 1 && !err) { emit(AND, 0); --links; }
+        if (eat('&')) { ++conjunctions; continue; }
+        while (conjunctions && !err) { emit(AND, 0); --conjunctions; }
+        if (eat('?')) { ++disjunctions; continue; }
+        break;
+    }
+    while (disjunctions && !err) { emit(OR, 0); --disjunctions; }
+    --predicate_depth;
+}
+static void conditional(enum Op op) {
+    unsigned mark = used, argc = 0;
+    emit(op, 0);
+    ++conditional_depth;
+    while (!err) {
+        if (argc >= (op == WHEN ? 4u : 20u)) { fail(SYNTAX); break; }
+        unsigned block = used;
+        emit(BLOCK, 0);
+        if ((op == WHEN && argc == 0) || (op == PIECEWISE && (argc & 1)))
+            condition();
+        else expression(0);
+        if (err) break;
+        code[block].end = used;
+        ++argc;
+        if (!eat(',')) break;
+        // An empty final condition in a template means "otherwise".
+        if (op == PIECEWISE && (argc & 1) && peek() == ')') break;
+    }
+    --conditional_depth;
+    if (err) return;
+    if (!eat(')')) { fail(PARENS); return; }
+    if (op == WHEN && argc < 2) { fail(SYNTAX); return; }
+    code[mark].end = used;
+    code[mark].letter = argc;
+}
+
 static void identifier(void) {
     char name[12] = {0};
     unsigned n = 0;
     while (alpha(*p) && n < sizeof name - 1) name[n++] = *p++;
     if ((!strcmp(name,"log") || !strcmp(name,"atan")) && *p == '2') name[n++] = *p++;
+    if (!strcmp(name, "true")) { emit(CONST, 1); return; }
+    if (!strcmp(name, "false")) { emit(CONST, 0); return; }
+    if (!strcmp(name, "undef")) { emit(CONST, NAN); return; }
     if (!strcmp(name, "pi")) { emit(CONST, PI); return; }
     if (!strcmp(name, "ans")) {
-        if (!isfinite(io->ans)) fail(UNDEFINED);
+        if (!isfinite(io->ans) && !conditional_depth) fail(UNDEFINED);
         emit(CONST, io->ans);
         return;
     }
@@ -188,8 +257,16 @@ static void identifier(void) {
         if (strcmp(name, functions[i].name)) continue;
         enum Op op = functions[i].op;
         if (!eat('(')) { fail(PARENS); return; }
+        if (op == PIECEWISE || op == WHEN) { conditional(op); return; }
         if (op > BLOCK) { scoped_call(op); return; }
-        expression(0);
+        if (op == NOT_) condition();
+        else expression(0);
+        if (op == DMS) {
+            if (!eat(',')) { fail(SYNTAX); return; }
+            expression(0);
+            if (!eat(',')) { fail(SYNTAX); return; }
+            expression(0);
+        }
         if (peek() == ',') {
             if (op == LOG) op = LOGBASE;
             if (op == ROUND) op = PLACES;
@@ -212,12 +289,16 @@ static void expression(int precedence) {
     if (++depth > 64) { fail(TOO_LONG); return; }
     if (eat('-')) { expression(3); emit(NEG, 0); }
     else if (eat('+')) expression(3);
-    else if (eat('(')) { expression(0); if (!eat(')')) fail(PARENS); }
+    else if (eat('(')) {
+        if (predicate_depth) condition();
+        else expression(0);
+        if (!eat(')')) fail(PARENS);
+    }
     else if (digit(peek()) || peek() == '.') number();
     else if (alpha(peek())) identifier();
     else fail(SYNTAX);
     while (!err) {
-        if (eat('!')) { emit(FACT, 0); continue; }
+        if (peek() == '!' && p[1] != '=') { ++p; emit(FACT, 0); continue; }
         if (eat('%')) { emit(PERCENT, 0); continue; }
         char c = peek();
         int implicit = c == '(' || alpha(c);
@@ -306,6 +387,16 @@ static double apply(enum Op op, double a, double b, double scale) {
         case PLACES: return b < 0 || b > 12 || b != trunc(b) ? NAN : rounded(a,(int)b);
         case SIGN: return (a > 0) - (a < 0);
         case DEG: return a/RAD;
+        case DEG_INPUT: return a*(RAD/scale);
+        case NOT_: return !a;
+        case LT: return a < b;
+        case LE: return a <= b;
+        case EQ: return a == b;
+        case NE: return a != b;
+        case GE: return a >= b;
+        case GT: return a > b;
+        case AND: return a && b;
+        case OR: return a || b;
         case RADIAN: return a*RAD;
         case LOG2_: return a <= 0 ? NAN : log2(a);
         case TRUNC: return trunc(a);
@@ -333,6 +424,29 @@ static double apply(enum Op op, double a, double b, double scale) {
 static double evaluate(unsigned start, unsigned end);
 #include "calculus.h"
 
+static double selected_value(unsigned mark) {
+    const unsigned count = code[mark].letter;
+    unsigned block = mark + 1;
+    if (code[mark].op == WHEN) {
+        double test = evaluate(block+1, code[block].end);
+        unsigned selected = test ? 1 : 2;
+        if (err == UNDEFINED && count == 4) { err = OK; selected = 3; }
+        if (err) return NAN;
+        if (selected >= count) { fail(UNDEFINED); return NAN; }
+        for (unsigned j = 0; j < selected; ++j) block = code[block].end;
+        return evaluate(block+1, code[block].end);
+    }
+    for (unsigned j = 0; j < count; j += 2) {
+        unsigned test = code[block].end;
+        double take = j+1 == count ? 1 : evaluate(test+1, code[test].end);
+        if (err) return NAN;
+        if (take) return evaluate(block+1, code[block].end);
+        block = code[test].end;
+    }
+    fail(UNDEFINED);
+    return NAN;
+}
+
 static double evaluate(unsigned start, unsigned end) {
     double stack[LIMIT];
     unsigned top = 0;
@@ -340,8 +454,24 @@ static double evaluate(unsigned start, unsigned end) {
         enum Op op = code[i].op;
         if (op == BLOCK) { i = code[i].end-1; continue; }
         if (!spend(op < POWER ? 1 : 8)) return NAN;
-        if (op == CONST) stack[top++] = code[i].value;
+        if (op == WHEN || op == PIECEWISE) {
+            stack[top++] = selected_value(i);
+            if (err) return NAN;
+            i = code[i].end-1;
+        }
+        else if (op == CONST) {
+            if (!isfinite(code[i].value)) { fail(UNDEFINED); return NAN; }
+            stack[top++] = code[i].value;
+        }
         else if (op == VARIABLE) stack[top++] = variables[(int)code[i].value];
+        else if (op == DMS) {
+            if (top < 3) { fail(SYNTAX); return NAN; }
+            double seconds = stack[--top], minutes = stack[--top];
+            if (minutes < 0 || seconds < 0) { fail(DOMAIN); return NAN; }
+            double d = stack[top-1];
+            stack[top-1] = (fabs(d)+minutes/60+seconds/3600)*copysign(RAD/scale,d);
+            if (!isfinite(stack[top-1])) { fail(RANGE); return NAN; }
+        }
         else {
             int two = two_args(op);
             if (top < (unsigned)(1 + two)) { fail(SYNTAX); return NAN; }
@@ -356,6 +486,7 @@ static double evaluate(unsigned start, unsigned end) {
             }
             if (!isfinite(result)) { fail(isnan(result) ? DOMAIN : RANGE); return NAN; }
             stack[top-1] = result;
+            if (op >= LT && op <= GT && code[i].value) stack[top++] = b;
         }
     }
     if (top != 1) { fail(SYNTAX); return NAN; }
@@ -366,7 +497,7 @@ static void calculate(void) {
     if (!count || count > SAMPLES) { io->error = TOO_LONG; return; }
     for (int i = 0; i < LIMIT-1; ++i) input[i] = io->expression[i];
     input[LIMIT-1] = 0;
-    used = depth = err = 0;
+    used = depth = conditional_depth = predicate_depth = err = 0;
     // Mode 0 is a scalar, 1 retains x for graphs. Values 2..27 bind a
     // chosen letter for nSolve batches. All other letters stay constants.
     unsigned axis = io->plot >= 2 && io->plot <= 27 ? io->plot - 2 : 'x'-'a';
