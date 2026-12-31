@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-release="50b6a31dcd2d7ecc">
+<html lang="en" data-release="5fa7bf044c983155">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,26 +7,29 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Open Firebird Calculator, present a lesson in Studio or use a separate keypad. Your work stays in this browser.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; frame-src 'self'; style-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Pyro · Terminal</title>
+  <title>Pyro · Student desktop</title>
   <link rel="icon" href="./pyro.svg">
-  <link rel="stylesheet" href="./runtime/50b6a31dcd2d7ecc/style.css">
-  <link rel="stylesheet" href="./runtime/50b6a31dcd2d7ecc/workspace.css">
-  <script type="module" src="./runtime/50b6a31dcd2d7ecc/main.js"></script>
+  <link rel="stylesheet" href="./runtime/5fa7bf044c983155/style.css">
+  <link rel="stylesheet" href="./runtime/5fa7bf044c983155/workspace.css">
+  <link rel="stylesheet" href="./runtime/5fa7bf044c983155/desktop.css">
+  <script type="module" src="./runtime/5fa7bf044c983155/main.js"></script>
 </head>
 <body>
+  <div id="system" hidden></div>
   <header class="nav">
     <a class="brand" href="#home" aria-label="Pyro terminal"><img src="./pyro.svg" width="25" height="25" alt="">Pyro<span>/</span><b>Terminal</b></a>
     <nav class="links" aria-label="Apps" hidden>
       <a href="#calculator">Calculator</a><a href="#studio">Studio</a><a href="#controller">Controller</a>
     </nav>
+    <a class="desk-link" href="#desktop" title="Open desktop">Desktop</a>
     <div class="session"><span class="lamp"></span><span id="network">Local</span></div>
     <a class="status-link" href="./status.html" target="_blank" rel="noopener">Progress <span>↗</span></a>
   </header>
-  <main id="home">
+  <main id="home" hidden>
     <article class="terminal" aria-label="App launcher">
       <div class="shell-bar">
         <span class="term-icon" aria-hidden="true">›_</span><span>pyro — launcher</span>
-        <span id="session-tag">v1.1</span>
+        <span id="session-tag">v2.0</span>
       </div>
       <div class="console">
         <h1><img src="./pyro.svg" alt="" width="64" height="64">
@@ -39,10 +42,10 @@
         <section id="apps" aria-labelledby="open-label">
           <h2 id="open-label">Choose an app</h2>
           <a href="#calculator" aria-current="true">
-            <span class="index">01</span><span><strong>Calculator</strong><small>Firebird handheld simulator</small></span><kbd>↵</kbd>
+            <span class="index">01</span><span><strong>Calculator</strong><small>Solve, graph and save your work</small></span><kbd>↵</kbd>
           </a>
           <a href="#studio">
-            <span class="index">02</span><span><strong>Studio</strong><small>Desktop workspace &amp; screen captures</small></span><kbd>↵</kbd>
+            <span class="index">02</span><span><strong>Studio</strong><small>Larger display and screen captures</small></span><kbd>↵</kbd>
           </a>
           <a href="#controller">
             <span class="index">03</span><span><strong>Controller</strong><small>Remote keys &amp; handheld USB</small></span><kbd>↵</kbd>
