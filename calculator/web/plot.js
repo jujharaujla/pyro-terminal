@@ -115,7 +115,9 @@ export function graphSVG(graph, curves, trace, marker=null, height=181, relation
     const title=name.length<=limit?name:W<240?prefix.slice(0,-1):
       compact?prefix+compact+'(…)':name.slice(0,limit-1)+'…';
     const em=Array.from(title).reduce((s,c)=>s+(/[ilft()²³.]/.test(c)?.33:/[mwWMπ…]/.test(c)?.84:.52),0);
-    const width=Math.min(W<240?W*.46:W-2*inset,Math.ceil(em*14.5));
+    // In a split graph the formula still needs room on one side of the
+    // vertical axis. Reserve the inset and part of that half for the curve.
+    const width=Math.min(W<240?Math.floor(W*.34):W-2*inset,Math.ceil(em*14.5));
     let fallback,placed;
     // Search near each visible point first. If the long formula would
     // cover the plot, fall back to a short, still editable function name.
