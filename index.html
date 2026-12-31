@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-release="5fa7bf044c983155">
+<html lang="en" data-release="c28f3e78347bfe73">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -9,10 +9,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; frame-src 'self'; style-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Pyro · Student desktop</title>
   <link rel="icon" href="./pyro.svg">
-  <link rel="stylesheet" href="./runtime/5fa7bf044c983155/style.css">
-  <link rel="stylesheet" href="./runtime/5fa7bf044c983155/workspace.css">
-  <link rel="stylesheet" href="./runtime/5fa7bf044c983155/desktop.css">
-  <script type="module" src="./runtime/5fa7bf044c983155/main.js"></script>
+  <link rel="stylesheet" href="./runtime/c28f3e78347bfe73/style.css">
+  <link rel="stylesheet" href="./runtime/c28f3e78347bfe73/workspace.css">
+  <link rel="stylesheet" href="./runtime/c28f3e78347bfe73/desktop.css">
+  <script type="module" src="./runtime/c28f3e78347bfe73/main.js"></script>
 </head>
 <body>
   <div id="system" hidden></div>
@@ -29,7 +29,7 @@
     <article class="terminal" aria-label="App launcher">
       <div class="shell-bar">
         <span class="term-icon" aria-hidden="true">›_</span><span>pyro — launcher</span>
-        <span id="session-tag">v2.0</span>
+        <span id="session-tag">v2.1</span>
       </div>
       <div class="console">
         <h1><img src="./pyro.svg" alt="" width="64" height="64">
@@ -53,8 +53,8 @@
         </section>
         <div class="log" id="log" role="log" aria-live="polite" tabindex="0" hidden></div>
         <form id="command" autocomplete="off">
-          <label for="prompt"><span>pyro</span> <b>~</b> <i>❯</i></label>
-          <input id="prompt" placeholder="Type help for commands" aria-label="Terminal command" maxlength="70" spellcheck="false" autocapitalize="off" autocomplete="off">
+          <label for="prompt"><span>pyro</span> <b id="cwd">~</b> <i>❯</i></label>
+          <input id="prompt" placeholder="Type help for commands" aria-label="Terminal command" maxlength="164" spellcheck="false" autocapitalize="off" autocomplete="off">
           <button aria-label="Run command" type="submit">↵</button>
         </form>
       </div>
