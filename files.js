@@ -57,6 +57,12 @@ export function fileManager({make,open,show,toast,tool}) {
     };
     cancel.focus();
   }
+  function visible(item) {
+    if(!item||item.trash)return false;
+    if(!item.parent)return true;
+    const dir=index.get(item.parent);
+    return dir?.type==='folder'&&!dir.trash;
+  }
   const folders=()=>[...index.values()].filter(v=>v.type==='folder'&&!v.trash);
   function refresh() {
     try {
@@ -231,7 +237,30 @@ export function fileManager({make,open,show,toast,tool}) {
       if(id==='notes'&&!current)return edit();
       draw();show(id);if(id==='notes')text.focus();
     },
-    list(){refresh();return [...index.values()].filter(v=>!v.trash).map(v=>v.name);},
+    // The shell receives names and IDs only. Recheck each selection against
+    // current storage, including its parent, in case another tab changed it.
+    entries(){
+      refresh();
+      return [...index.values()].filter(visible)
+        .map(({name,id,type,parent})=>({name,id,type,parent:parent||''}));
+    },
+    read(id){
+      refresh();
+      const item=index.get(id);
+      return visible(item)&&item.type==='note'?item.text:null;
+    },
+    visit(id){
+      refresh();
+      const item=index.get(id);
+      if(id&&!visible(item))return false;
+      if(item?.type==='note'){
+        open('notes');
+        if(canLeave())edit(item);
+      } else {
+        open('files');enter(id);
+      }
+      return true;
+    },
     documents(){tool('documents');},
   };
 }

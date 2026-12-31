@@ -81,7 +81,7 @@ h1 svg {width:auto;height:50px;fill:#f4eddc;}
 #apps [aria-current=true] small {color:#e1c8ad;}
 #command {display:flex;align-items:center;gap:12px;padding-top:15px;border-top:1px solid var(--line);}
 #command label {color:var(--amber);white-space:nowrap;}
-#command label b {color:#88bce8;font-weight:500;}
+#command label b {display:inline-block;max-width:min(18vw,10ch);text-overflow:ellipsis;overflow:hidden;vertical-align:bottom;color:#88bce8;font-weight:500;}
 #command label i {font-style:normal;color:#9bdfaf;}
 #prompt {flex:1;min-width:0;height:35px;caret-color:#ffb35e;background:transparent;border:none;outline:none;padding:0;}
 #prompt::placeholder {font-size:14px;color:#959c9e;}

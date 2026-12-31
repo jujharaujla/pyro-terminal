@@ -15,6 +15,8 @@ async function drag(p,el,x,y) {
 test('drag, resize, maximize, minimize, close and restore with one shared calculator',async({page:p})=>{
   await start(p);
   const term=win(p,'terminal'),bar=term.locator('.win-bar');
+  await expect(term).not.toHaveClass(/maxed/);
+  await expect(term.locator('.win-resize')).toBeVisible();
   const rect=await term.boundingBox();
   await drag(p,bar,169,47);
   const moved=await term.boundingBox();
@@ -49,6 +51,7 @@ test('drag, resize, maximize, minimize, close and restore with one shared calcul
 });
 test('theme and startup preference survive, direct links keep the classic view',async({page:p})=>{
   await start(p);await dock(p,'settings');
+  await expect(win(p,'settings').locator('.win-resize')).toBeVisible();
   await p.locator('[data-theme=marine]').click();
   await p.locator('#welcome').uncheck();
   await p.goto('./');

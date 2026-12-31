@@ -113,7 +113,7 @@ export function windowManager({onChange,onHide}) {
     const handle=document.createElement('div');
     handle.className='win-resize';el.append(handle);
     el.classList.add('sys-window');el.dataset.window=id;
-    const w={id,el,bar,start,min,open:false,z:0};
+    const w={id,el,bar,start,min,open:false,max:false,rect:null,z:0};
     windows.set(id,w);
     el.addEventListener('pointerdown',()=>activate(id),true);
     el.addEventListener('focusin',()=>activate(id));

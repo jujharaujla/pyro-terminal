@@ -10,7 +10,7 @@ const groups=[
   ['alpha',['exp','ten','EE','symbols','flag','Return',...'abcdefghijklmnopqrsuvw',',',' ']]
 ];
 const aliases={F1:'Home',F2:'scratch',F3:'doc',F4:'menu',F5:'catalog',F6:'var',Delete:'Backspace','×':'*','÷':'/','−':'-','π':'pi'};
-const match=/^[a-z0-9 +*/().,=\-:^_!?<>]$/i;
+const match=/^[a-z0-9 +*/().,=\-:^_!?<>%\[\]{}|°π√²×÷−·ⅈ≤≥≠▶'′″]$/i;
 export function keypad({send,feedback}) {
   const $=id=>document.getElementById(id);
   const pad=$('pad'),buttons=new Map(),keys=$('keys'),tape=$('key-tape');
@@ -92,7 +92,7 @@ export function keypad({send,feedback}) {
         (e.target.closest('button,a') && ['Enter',' '].includes(e.key))) return;
     const k=aliases[e.key]??e.key;
     if (['Control','Shift','Tab'].includes(k) || (!buttons.has(k)&&!match.test(k))) return;
-    if (e.ctrlKey && !['Enter','t','ArrowLeft','ArrowRight','z','Backspace'].includes(k)) return;
+    if (e.ctrlKey && !['Enter','t','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','z','y','Backspace','=','(',')','/'].includes(k)) return;
     e.preventDefault();
     key(k,ctrl||e.ctrlKey,shift||e.shiftKey);
   });

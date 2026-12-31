@@ -16,3 +16,14 @@ test('the bundled guest executes arithmetic locally and the rational path keeps 
   assert.equal(calculate('2^3^2')[0],512);
   assert.equal(exactValue('1/2+1/3'),'5/6');
 });
+
+import {allowedExample,validFormula} from '../calculator/web/controller.js';
+import {examples} from '../programs.js';
+test('every lesson maps to an approved Scratchpad draft in the correct mode',()=>{
+  assert.equal(new Set(examples.map(v=>v.text)).size,14);
+  for(const {text,graph} of examples){
+    assert.ok(validFormula(text),text);
+    assert.ok(allowedExample(text,graph),text);
+    assert.equal(allowedExample(text,!graph),false);
+  }
+});

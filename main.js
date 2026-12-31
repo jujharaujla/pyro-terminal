@@ -69,7 +69,7 @@ const system=remote?null:desktop({
   launch,classic:mode=>navigate(mode),tool:openTool,example,game:title=>action({type:'game',title}),release,preferences:prefs,
   save:(key,value)=>{try{localStorage.setItem(key,value);return true;}catch{return false;}},
 });
-const shell=terminal({boot:$('boot'),connected:()=>link.state?.on,launch,
+const shell=terminal({boot:$('boot'),connected:()=>link.state?.on,launch,files:system?.files,example,game:title=>action({type:'game',title}),
   active:()=>!$('home').hidden&&(!system?.enabled||system.visibleTerminal())});
 const labels={home:'Terminal',calculator:'Calculator',studio:'Studio',controller:'Controller',usb:'USB',remote:'Keypad'};
 function navigate(path) {

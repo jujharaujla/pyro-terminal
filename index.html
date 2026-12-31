@@ -29,7 +29,7 @@
     <article class="terminal" aria-label="App launcher">
       <div class="shell-bar">
         <span class="term-icon" aria-hidden="true">›_</span><span>pyro — launcher</span>
-        <span id="session-tag">v2.0</span>
+        <span id="session-tag">v2.1</span>
       </div>
       <div class="console">
         <h1><img src="./pyro.svg" alt="" width="64" height="64">
@@ -53,8 +53,8 @@
         </section>
         <div class="log" id="log" role="log" aria-live="polite" tabindex="0" hidden></div>
         <form id="command" autocomplete="off">
-          <label for="prompt"><span>pyro</span> <b>~</b> <i>❯</i></label>
-          <input id="prompt" placeholder="Type help for commands" aria-label="Terminal command" maxlength="70" spellcheck="false" autocapitalize="off" autocomplete="off">
+          <label for="prompt"><span>pyro</span> <b id="cwd">~</b> <i>❯</i></label>
+          <input id="prompt" placeholder="Type help for commands" aria-label="Terminal command" maxlength="164" spellcheck="false" autocapitalize="off" autocomplete="off">
           <button aria-label="Run command" type="submit">↵</button>
         </form>
       </div>

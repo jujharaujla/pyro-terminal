@@ -79,7 +79,8 @@ const guide=`<div class="window-body guide">
   <p>Choose Profile for optional calculator sign-in on this browser. The Files window stores plain text separately, shared by everyone using this browser profile. Download a copy of anything important.</p>
   <h3>Move around</h3>
   <p>Drag a window by its title, double-click to zoom, or drag its bottom corner to resize. Alt + M minimizes the front window and Alt + backtick cycles windows. The Calculator, Studio and Controller are views of one live session.</p>
-  <p>Type <code>help</code> in Terminal for commands. Change the default view in Settings.</p>
+  <p>Try <code>lessons</code> in Terminal, then <code>example 6</code> to solve a pair of equations. Type <code>run beam</code> to play Beam Grove.</p>
+  <p>Type <code>ls</code> to list your notes. Use <code>cd</code> to enter a folder, <code>cat</code> to read a note or <code>open</code> to edit it. Tab completes a name. Type <code>clear</code> to clear terminal history. Change the default view in Settings.</p>
   <h3>Behind Pyro</h3>
   <p>Built by Jujhar Aujla with the open-source Firebird emulator. Independent of Texas Instruments. The built-in calculator runs original ARM firmware. Personal firmware is optional.</p>
   <div class="short-actions">${external('./status.html','Project details')}${external('./about.html','Terms & privacy')}${external('https://github.com/jujharaujla/pyro-terminal','GitHub')}</div>
