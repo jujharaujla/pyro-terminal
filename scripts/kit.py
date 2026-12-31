@@ -79,8 +79,8 @@ add("READ-ME.txt", """Pyro and Firebird Calculator
    The server listens only on this computer. Press Ctrl+C to stop it.
    If that port is busy, set PYRO_PORT to a different port before starting.
 
-No npm install, Internet account or TI files are needed. Choose 1 to open
-the calculator, 2 for Studio or 3 for Controller. Type help for commands.
+No npm install, Internet account or TI files are needed. Calculator opens
+directly. Choose Studio for the larger screen, captures and optional keypad.
 USB requires a compatible browser. Real-device support is experimental.
 
 If you only want the calculator, extract firebird-calculator/firebird-offline.zip

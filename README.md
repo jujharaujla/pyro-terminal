@@ -1,59 +1,21 @@
 # Pyro
 
-[Open Pyro Desktop](https://jujharaujla.github.io/pyro-terminal/) · [Progress and gaps](https://jujharaujla.github.io/pyro-terminal/status.html) · [Terms and privacy](https://jujharaujla.github.io/pyro-terminal/about.html)
+[Calculator](https://jujharaujla.github.io/pyro-terminal/) · [Studio](https://jujharaujla.github.io/pyro-terminal/#studio) · [What works](https://jujharaujla.github.io/pyro-terminal/status.html) · [Terms and privacy](https://jujharaujla.github.io/pyro-terminal/about.html)
 
-Pyro is a browser desktop for students who need a graphing calculator. Open it as a guest, try a problem and move the same live session from a handheld to a presentation screen. Everything needed for the built-in calculator runs on the device.
+Pyro opens directly to a graphing calculator. Switch to Studio to enlarge the same screen, pin images and present a lesson. The calculator starts with an original ARM program. It works as Guest, with optional sign-in to local profiles. There is no cloud account.
 
-[![Pyro desktop, calculator and a notebook](docs/desktop.png)](https://jujharaujla.github.io/pyro-terminal/)
+## Try it
 
-[Engineering tour](docs/engineering.md) · [Calculator source](calculator/) · [Reproduce the build](#development) · [Offline kit](#offline)
+1. Press **A** at Home. Enter `1/2+1/3`. Auto mode displays a stacked fraction.
+2. Open **Studio**, choose **Pin screen** and confirm on the LCD. Plot a function, pin a second screen and choose **Compare**.
+3. **Studio → Keypad** opens the [browser controller](https://jujharaujla.github.io/pyro-terminal/#controller). Use **Pop out** to control the browser calculator in a separate window. The physical [USB tools](https://jujharaujla.github.io/pyro-terminal/#usb) are optional and experimental.
+4. **Calculator** returns to the same session. Use **Save** or export a backup before clearing your browser’s storage.
 
-The window manager supports dragging, resizing, zoom, minimizing and focus switching. The wallpaper is drawn with Canvas. A phone uses the same windows one at a time. Open **Settings** to pick a theme, hide the welcome window or start directly in a classic view. [Classic terminal](https://jujharaujla.github.io/pyro-terminal/#home).
+### Local calculator options
 
-## Start here
+Choose **Calculator → Model → Boot options** to choose between your authorized saved setups or the built-in calculator. The version catalog contains file metadata. It cannot install an OS or Ndless. The calculator includes two optional original ARM puzzles accessible through Help. Their [native builds and source](https://jujharaujla.github.io/pyro-terminal/pyro-samples.zip) are experimental.
 
-Three different views share a single emulator session.
-
-| Key | Command | App |
-| --- | --- | --- |
-| 1 | `calc` | [Calculator](https://jujharaujla.github.io/pyro-terminal/#calculator) runs the Firebird handheld in the current tab. |
-| 2 | `studio` | [Studio](https://jujharaujla.github.io/pyro-terminal/#studio) adds document controls, a larger LCD, presentation mode and local screen comparisons. |
-| 3 | `control` | [Controller](https://jujharaujla.github.io/pyro-terminal/#controller) gives the built-in calculator a second keypad. |
-| | `usb` | [Handheld USB](https://jujharaujla.github.io/pyro-terminal/#usb) opens the browser’s device picker on request. |
-
-The Pyro logo returns to the prompt in the classic view. Try `help`, `status`, `clear`, `progress` or `source`. All three views reuse one calculator iframe. If a calculator is already open in a different tab, choose **Help → Open Pyro controller** in that calculator to attach a keypad without starting a second instance.
-
-### Terminal
-
-Type `lessons` and then `example 6`. An editable system of equations appears in Scratchpad. Press Enter to solve it. Try `example 14` next, press Enter and use Ctrl + T for the graph’s table.
-
-| Command | Result |
-| --- | --- |
-| `run beam` or `run hop` | Play an original game. Esc returns to the draft. |
-| `ls` or `pwd` | List items in Files or show the current folder. |
-| `cd Study group` or `cd ..` | Enter a folder or return to the root. |
-| `cat Day 1` | Read a saved note in this tab. |
-| `open Day 1` | Edit it in Notepad. Use `open ./calc` for a note with an app name. |
-| `clear` | Clear the log and command history and return to the root folder. |
-
-Tab completes a name and the arrow keys recall recognized commands. Terminal understands Pyro commands and local notes only. It has no operating-system shell.
-
-## Programs and boot options
-
-- [Programs](https://jujharaujla.github.io/pyro-terminal/#desktop/programs) includes 14 searchable practice prompts and two original ARM puzzles. Beam Grove uses mirrors to guide a beam. Number Hop asks you to find a path to a sum. Use the arrows and Enter, R to retry and Esc to exit to your work.
-- Both games run inside the Firebird worker. The [native game pack](https://jujharaujla.github.io/pyro-terminal/pyro-samples.zip) includes source, controls, credits and experimental builds for an already compatible Ndless environment. The two games ran through 22 matching frames between Firebird and a separate ARM926 test harness with simulated I/O. Real hardware is unverified.
-- [Boot options](https://jujharaujla.github.io/pyro-terminal/#desktop/boot) switches existing setups or configures a default for sign-in. The standard and Ndless groups are separate user-supplied configurations. Pyro does not install Ndless. The built-in calculator starts without any of these files.
-- The catalog compares user-selected files locally against 43 CX II series releases referenced by [TI-Planet](https://tiplanet.org/forum/archives_list.php?cat=OS+Nspire). A matching file is not a license. Use only software you are authorized to use with emulators.
-- **Files** stores plain-text notes in this browser, shared across local calculator profiles. Export important work before clearing browser storage.
-
-## A short lesson
-
-[![Studio with the live calculator and pinned screens](docs/studio.png)](https://jujharaujla.github.io/pyro-terminal/#studio)
-
-1. Open Controller and send `1/2+1/3`. Auto mode displays an exact fraction.
-2. Switch to Studio, choose **Pin screen**, and confirm on the calculator LCD. Pin an additional screen, select two thumbnail captions and click **Compare**.
-3. Click an image to review it or download a PNG. Close the review with Escape. **Present** enlarges the live display. **Pop out** in Controller can drive it from another window.
-4. Studio’s **New** creates a document with an application picker. **Save** names a draft and keeps it locally. The **Mac files** option opens Firebird’s local importer for supported display resources that you have permission to use.
+### Studio
 
 Use **Load PNG** to add a local LCD capture (4:3, 320 to 3840 pixels wide, 8 MiB maximum). Choose two screen labels, then open **Compare**. Drag the **Wipe** divider to check alignment. **Difference** marks changed pixels in amber after scaling both captures to 320 × 240. Color depth and antialiasing affect this number. A pixel count alone cannot prove parity.
 
@@ -71,7 +33,7 @@ The client uses the [protocol documented by MattFor](https://github.com/MattFor/
 
 ## Offline
 
-[Download the two-app offline kit](https://jujharaujla.github.io/pyro-terminal/pyro-offline.zip) for a computer with Node.js 20 or newer. Extract the entire folder, run `node start.mjs` in it and open the local URL it prints. The loopback server and both sites work without installing dependencies. With the same browser, profile, hostname and port, you can come back to your saved documents. Saves are separate from the hosted site. For just the calculator, [download the standalone ZIP](https://jujharaujla.github.io/firebird-calculator/firebird-offline.zip) and open the extracted index.html.
+[Download the offline kit](https://jujharaujla.github.io/pyro-terminal/pyro-offline.zip) for a computer with Node.js 20 or newer. Extract the entire folder, run `node start.mjs` in it and open the local URL it prints. The loopback server and both sites work without installing dependencies. With the same browser, profile, hostname and port, you can come back to your saved documents. Saves are separate from the hosted site. For just the calculator, [download the standalone ZIP](https://jujharaujla.github.io/firebird-calculator/firebird-offline.zip) and open the extracted index.html.
 
 Run `npm run kit` in a Git checkout after installing the development dependencies below. Packaging also requires Python 3.10 or newer, tar and zip. The script verifies both service-worker manifests, packages the source and license notices and writes `kit/pyro-offline.zip` separately from the site. Copy it alongside dist/index.html when deploying a release.
 
@@ -87,7 +49,7 @@ cd pyro-terminal
 npm start
 ```
 
-Open [Pyro on localhost](http://127.0.0.1:8791/pyro-terminal/). The server listens on loopback only. Set `PYRO_PORT` to change the port. Edit the desktop at the root or the calculator in [calculator/web](./calculator/web), then reload. Restart after adding a new file. Use a separate port when testing release builds so a development tab cannot pick up an older service worker.
+Open [Pyro on localhost](http://127.0.0.1:8791/pyro-terminal/). The server listens on loopback only. Set `PYRO_PORT` to change the port. Edit the two views at the root or the calculator in [calculator/web](./calculator/web), then reload. Restart after adding a new file. Use a separate port when testing release builds so a development tab cannot pick up an older service worker.
 
 ### Test and package
 

@@ -86,7 +86,7 @@ export function keypad({send,feedback}) {
     }
   };
   addEventListener('keydown',e=>{
-    if (pad.hidden || $('workspace').hidden || document.body.classList.contains('system')&&document.body.dataset.active!=='session' ||
+    if (pad.hidden || $('workspace').hidden ||
         e.defaultPrevented || e.altKey || e.metaKey || e.isComposing ||
         e.target.closest('input,textarea,select,[contenteditable]') ||
         (e.target.closest('button,a') && ['Enter',' '].includes(e.key))) return;

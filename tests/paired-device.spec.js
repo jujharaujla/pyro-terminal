@@ -84,7 +84,7 @@ test('browser to simulated CX II transport, permission, pixels, keys and compari
     await expect(p.locator('.thumb')).toHaveCount(1);
     await expect(p.locator('#album')).toContainText('USB 1');
     expect((await p.evaluate(()=>window.deviceLog)).at(-1)).toEqual('close');
-    await p.locator('.links a[href="#controller"]').click();
+    await p.locator('#controller-tool').click();
     await p.locator('#targets a[href="#usb"]').click();
     await expect(p.locator('#enable-keys')).not.toBeChecked();
     await expect(p.locator('#real-screen')).toBeHidden();

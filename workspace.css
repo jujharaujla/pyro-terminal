@@ -1,6 +1,6 @@
-body:not([data-page=home]) {height:100dvh;min-height:0;font-family:system-ui,-apple-system,sans-serif;overflow:hidden;}
-body:not([data-page=home]) footer,body:not([data-page=home]) .brand :is(span,b) {display:none;}
-body:not([data-page=home]) .nav {min-height:53px;flex:none;font-family:var(--mono);padding:0 20px;}
+body {height:100dvh;min-height:0;font-family:system-ui,-apple-system,sans-serif;overflow:hidden;}
+body footer,body .brand :is(span,b) {display:none;}
+body .nav {min-height:53px;flex:none;font-family:var(--mono);padding:0 20px;}
 .links {display:flex;height:100%;align-items:center;gap:24px;}
 .links a {height:100%;display:grid;align-items:center;border-bottom:2px solid transparent;padding:2px 0;}
 .links a[aria-current] {color:var(--amber);border-color:currentColor;}
@@ -55,7 +55,7 @@ iframe {position:absolute;inset:0;height:100%;width:100%;border:0;}
 .rack figure img {width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#101419;}
 .rack img {max-width:100%;max-height:68svh;display:block;}
 .rack figcaption {display:flex;align-items:center;justify-content:space-between;margin:8px 0;font-size:13px;}
-body.presenting :is(.nav,#album,#desk .toolset:first-child,#pin,[data-tool=mac-display]) {display:none;}
+body.presenting :is(.nav,#album,#desk .toolset:first-child,#pin,#controller-tool,[data-tool=mac-display]) {display:none;}
 body.presenting #desk {padding:0;border:none;position:absolute;right:12px;top:12px;z-index:2;background:none;}
 body.presenting #workspace #present {opacity:.75;}
 body.presenting #workspace #present:hover {opacity:1;}
@@ -92,19 +92,21 @@ body[data-page=remote] #controls {width:100%;border:none;padding:0 16px;}
 #usb-status {border-left:3px solid var(--amber);background:#11161a;padding:12px 14px;font-size:14px;color:#fff2d9;overflow-wrap:anywhere;}
 #physical a {color:#ffc384;}
 @media(max-width:900px) {
-  body:not([data-page=home]) .nav {padding:0 14px;gap:19px;}
-  body:not([data-page=home]) .nav .status-link {display:none;}
+  body .nav {padding:0 14px;gap:19px;}
+  body .nav .status-link {display:none;}
   #desk {gap:8px;padding:6px 8px;}
   #desk button {font-size:12px;padding:6px;}
   #controls {width:350px;padding-inline:10px;}
 }
 @media(max-width:740px) {
-  body:not([data-page=home]) .nav {min-height:45px;font-size:12px;justify-content:space-between;}
-  body:not([data-page=home]) .nav .session {display:none;}
+  body .nav {min-height:45px;font-size:12px;justify-content:space-between;}
+  body .nav .session {display:none;}
   .links {gap:14px;}
   #desk {display:grid;grid-template-columns:1fr;gap:5px;padding:6px 8px;flex:none;}
   #desk .toolset {gap:5px;}
-  #desk button {flex:auto;padding:5px 6px;}
+  #desk button {flex:auto;padding:5px clamp(3px,1.25vw,6px);}
+  #desk .toolset {min-width:0;}
+  #desk .toolset button {font-size:clamp(11px,3.2vw,12px);}
   body.presenting #desk {display:flex;}
   body[data-page=studio] #session-wrap,body[data-page=controller] #session-wrap {flex-direction:column;overflow:auto;}
   body[data-page=studio] #viewport {min-height:420px;}
@@ -135,7 +137,7 @@ body[data-page=remote] #controls {width:100%;border:none;padding:0 16px;}
   #expression {margin:12px 0 2px;}
 }
 @media(max-width:390px) {
-  body:not([data-page=home]) .nav {padding:0 9px;gap:7px;}
+  body .nav {padding:0 9px;gap:7px;}
   .links {gap:10px;}
   #workspace #keys #nav button {font-size:11px;}
   #workspace #keys button {font-size:12px;}

@@ -1,19 +1,14 @@
 import {test,expect} from '@playwright/test';
 test('published pages, terms, source and progress are reachable',async({page:p,request})=>{
   await p.goto('./');
-  await p.locator('[data-popup=help-menu]').click();
+  await expect(p.locator('.links a')).toHaveText(['Calculator','Studio']);
+  await expect(p.locator('.status-link')).toHaveAttribute('href','./status.html');
   for(const file of ['about.html','status.html']) {
-    const href='./'+file;
-    await expect(p.locator('#help-menu a[href="'+href+'"]')).toBeVisible();
-    const response=await request.get(href);
+    const response=await request.get('./'+file);
     expect(response.status()).toBe(200);
     expect(await response.text()).toContain('Pyro');
   }
-  await p.keyboard.press('Escape');
-  await p.locator('#prompt').fill('status');await p.keyboard.press('Enter');
-  await expect(p.locator('#log')).toContainText('WebUSB');
-  await p.keyboard.type('clear');await p.keyboard.press('Enter');
-  await expect(p.locator('#log')).toBeHidden();
+  await expect(p.frameLocator('iframe').locator('[href="./terms.html"]').first()).toBeAttached();
 });
 test('typing a first expression at Home and pressing Enter evaluates it',async({page:p})=>{
   await p.goto('./#controller');

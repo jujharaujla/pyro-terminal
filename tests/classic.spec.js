@@ -2,30 +2,29 @@ import {test,expect} from '@playwright/test';
 
 const lcd=p=>p.frameLocator('iframe');
 const screen=(p,sel)=>lcd(p).locator(sel);
-const app=(p,name)=>p.locator('.links [href="#'+name+'"]').click();
+const app=async(p,name)=>{
+  if(name==='controller'){
+    if(await p.locator('#desk').isHidden())await app(p,'studio');
+    return p.locator('#controller-tool').click();
+  }
+  await p.locator('.links [href="#'+name+'"]').click();
+};
 const key=async(p,...keys)=>{for (const k of keys) await p.locator('[data-key="'+k+'"]').click();};
 async function launch(p,path='controller',view='lcd') {
   await p.goto('./#'+path);
   await screen(p,'body[data-pane="'+view+'"]').waitFor();
 }
-test('classic launcher arrows, Enter, typed commands and returning to the shell',async({page:p})=>{
-  await p.goto('./#home');
-  await expect(p.locator('#boot')).toContainText('3 apps');
-  await expect(p.locator('iframe')).toHaveCount(0);
-  await p.keyboard.press('ArrowDown');
-  await expect(p.locator('#apps [aria-current]')).toContainText('Studio');
-  await p.keyboard.press('Enter');
-  await screen(p,'body[data-pane=desk]').waitFor();
+test('classic two-view shell opens immediately and ignores dormant desktop preferences',async({page:p})=>{
+  for (const path of ['./','./#home','./#desktop','./#desktop/terminal']){
+    await p.goto(path);
+    await expect(p.locator('.links a')).toHaveText(['Calculator','Studio']);
+    await expect(screen(p,'body')).toHaveAttribute('data-pane','device');
+    await expect(p.locator('iframe')).toHaveCount(1);
+    await expect(p.locator('#system,#dock,#home,#prompt')).toHaveCount(0);
+    await expect(p.locator('#controller-tool')).toBeHidden();
+  }
+  await app(p,'studio');await screen(p,'body[data-pane=desk]').waitFor();
   await p.locator('.brand').click();
-  await p.keyboard.type('help');
-  await p.keyboard.press('Enter');
-  await expect(p.locator('#log')).toContainText('control');
-  await p.locator('#prompt').fill('<script>alert(1)</script>');
-  await p.keyboard.press('Enter');
-  await expect(p.locator('#log')).toContainText('Unknown command');
-  await expect(p.locator('#log script')).toHaveCount(0);
-  await p.locator('#prompt').fill('open calc');
-  await p.keyboard.press('Enter');
   await screen(p,'body[data-pane=device]').waitFor();
 });
 test('one shared calculator, exact remote keys, presentation and named backup across views',async({page:p})=>{

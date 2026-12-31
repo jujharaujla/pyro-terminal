@@ -7,61 +7,22 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Open Firebird Calculator, present a lesson in Studio or use a separate keypad. Your work stays in this browser.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; frame-src 'self'; style-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Pyro · Student desktop</title>
+  <title>Pyro · Calculator</title>
   <link rel="icon" href="./pyro.svg">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./workspace.css">
-  <link rel="stylesheet" href="./desktop.css">
   <script type="module" src="./main.js"></script>
 </head>
 <body>
-  <div id="system" hidden></div>
   <header class="nav">
-    <a class="brand" href="#home" aria-label="Pyro terminal"><img src="./pyro.svg" width="25" height="25" alt="">Pyro<span>/</span><b>Terminal</b></a>
+    <a class="brand" href="#calculator" aria-label="Pyro Calculator"><img src="./pyro.svg" width="25" height="25" alt="">Pyro</a>
     <nav class="links" aria-label="Apps" hidden>
-      <a href="#calculator">Calculator</a><a href="#studio">Studio</a><a href="#controller">Controller</a>
+      <a href="#calculator">Calculator</a><a href="#studio">Studio</a>
     </nav>
-    <a class="desk-link" href="#desktop" title="Open desktop">Desktop</a>
     <div class="session"><span class="lamp"></span><span id="network">Local</span></div>
     <a class="status-link" href="./status.html" target="_blank" rel="noopener">Progress <span>↗</span></a>
   </header>
-  <main id="home" hidden>
-    <article class="terminal" aria-label="App launcher">
-      <div class="shell-bar">
-        <span class="term-icon" aria-hidden="true">›_</span><span>pyro — launcher</span>
-        <span id="session-tag">v2.1</span>
-      </div>
-      <div class="console">
-        <h1><img src="./pyro.svg" alt="" width="64" height="64">
-          <svg aria-label="PYRO" role="img" viewBox="0 0 31 8" shape-rendering="crispEdges">
-            <path fill-rule="evenodd" d="M0 0h6v1h1v3H6v1H2v3H0Zm2 2v1h3V2ZM8 0h2v2h1v1h1V2h1V0h2v3h-1v1h-1v1h-1v3h-2V5H9V4H8ZM16 0h6v1h1v3h-2v1h1v1h1v2h-2V7h-1V6h-1V5h-1v3h-2Zm2 2v1h3V2ZM25 0h5v1h1v6h-1v1h-5V7h-1V1h1Zm1 2v4h3V2Z"/>
-          </svg>
-        </h1>
-        <div class="boot"><span aria-hidden="true">✓</span> <span id="boot">Starting launcher…</span></div>
-        <noscript>JavaScript is required. <a href="../firebird-calculator/">Open Firebird directly</a></noscript>
-        <section id="apps" aria-labelledby="open-label">
-          <h2 id="open-label">Choose an app</h2>
-          <a href="#calculator" aria-current="true">
-            <span class="index">01</span><span><strong>Calculator</strong><small>Solve, graph and save your work</small></span><kbd>↵</kbd>
-          </a>
-          <a href="#studio">
-            <span class="index">02</span><span><strong>Studio</strong><small>Larger display and screen captures</small></span><kbd>↵</kbd>
-          </a>
-          <a href="#controller">
-            <span class="index">03</span><span><strong>Controller</strong><small>Remote keys &amp; handheld USB</small></span><kbd>↵</kbd>
-          </a>
-        </section>
-        <div class="log" id="log" role="log" aria-live="polite" tabindex="0" hidden></div>
-        <form id="command" autocomplete="off">
-          <label for="prompt"><span>pyro</span> <b id="cwd">~</b> <i>❯</i></label>
-          <input id="prompt" placeholder="Type help for commands" aria-label="Terminal command" maxlength="164" spellcheck="false" autocapitalize="off" autocomplete="off">
-          <button aria-label="Run command" type="submit">↵</button>
-        </form>
-      </div>
-    </article>
-    <div class="shortcuts"><span><kbd>↑</kbd> <kbd>↓</kbd> select</span><span><kbd>Enter</kbd> open</span><span><kbd>1</kbd> – <kbd>3</kbd> quick launch</span></div>
-  </main>
-
+  <noscript>JavaScript is required. <a href="../firebird-calculator/">Open Firebird directly</a></noscript>
   <main id="workspace" hidden>
     <section id="desk" aria-label="Studio" hidden>
       <div class="toolset">
@@ -70,6 +31,7 @@
       </div>
       <div class="toolset">
         <button data-tool="mac-display">Mac files</button>
+        <button id="controller-tool" title="Control the calculator on a second keypad">Keypad</button>
         <button id="pin">Pin screen</button><button id="present">Present</button>
       </div>
     </section>

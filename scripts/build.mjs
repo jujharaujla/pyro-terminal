@@ -13,8 +13,8 @@ if (!process.env.FIREBIRD_ROOT) {
   run('scripts/build.mjs',...(pack?['--archive']:[]));
 }
 
-const scripts=['commands','keypad','link','main','studio','compare','usb','wire','handheld','icons','landscape','windows','desktop','files','programs'].map(name=>name+'.js');
-const styles=['style','workspace','info','desktop'].map(name=>name+'.css');
+const scripts=['keypad','link','main','studio','compare','usb','wire','handheld'].map(name=>name+'.js');
+const styles=['style','workspace','info'].map(name=>name+'.css');
 const pages=['index.html','about.html','status.html'];
 const shared=['pyro.svg','NOTICE.txt'];
 const bytes=name=>{

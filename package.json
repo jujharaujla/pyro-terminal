@@ -1,7 +1,7 @@
 {
   "name": "pyro-terminal",
-  "version": "2.1.0",
-  "description": "A local-first launcher, classroom workspace and browser controller for Firebird Calculator.",
+  "version": "2.2.0",
+  "description": "Two views of one local-first graphing calculator with an optional browser keypad.",
   "private": true,
   "license": "GPL-3.0-only",
   "type": "module",
