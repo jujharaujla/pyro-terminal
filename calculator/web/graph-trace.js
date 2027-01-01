@@ -39,8 +39,7 @@ export class GraphTrace {
         const {cx,width}=this.graph;
         if (!visible(cx,width,x)) throw Error('Enter a value within the displayed window.');
         this.reset();
-        this.tool.position=(.5+(x-cx)/width)*320;
-        return this.calc.graphs.pick();
+        return this.calc.graphs.pick((.5+(x-cx)/width)*320,x);
       }
       this.reset();
       if (this.equations.active) return this.relation(x);

@@ -212,7 +212,8 @@ export function mountKeypad({ press, release, move, personal, pointer }) {
     const k = aliases[event.key] ?? (event.key.length === 1 ? event.key.toLowerCase() : event.key);
     if (!elements.has(k) && !['!','%','_','<','>','?',':','"','[',']','{','}','ⅈ','▶','sqrt','°','≤','≥','≠','|',"'",'′','″'].includes(k)) return;
     const pageClipboard=event.ctrlKey && ['c','x','v'].includes(k) && document.querySelector('.page-sorter');
-    if (event.ctrlKey && !personal() && !pageClipboard && !['Control','m','s','Backspace','Home','Escape','z','y','Enter','doc','i','n','o','w','g','t','k','catalog','4','6','Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','/','='].includes(k)) return;
+    const selectEntry=k==='a' && document.querySelector('.paper .entry,.graph-input .entry');
+    if (event.ctrlKey && !personal() && !pageClipboard && !selectEntry && !['Control','m','s','Backspace','Home','Escape','z','y','Enter','doc','i','n','o','w','g','t','k','catalog','4','6','Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','/','='].includes(k)) return;
     event.preventDefault();
     if (!event.repeat) down(event.code || k,k,event);
   });

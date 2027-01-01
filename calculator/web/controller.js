@@ -10,7 +10,7 @@ const publicKeys=new Set(['Home','Escape','Backspace','Tab','Enter','Return','sc
   'select','ArrowLeft','ArrowRight','ArrowDown','ArrowUp','template','trig','catalog','var','pi',
   'square','exp','ten','neg','EE','flag','symbols','sqrt']);
 const ctrlKeys=new Set(['Enter','Backspace','Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown',
-  'Escape','select','Shift','catalog','^','c','x','v','k','o',
+  'Escape','select','Shift','catalog','^','a','c','x','v','k','o',
   'i','t','g','m','z','y','n','s','1','2','3','4','6','7','8','9','/','square','neg','template','var','scratch','doc','exp','ten','=','(',')']);
 const tools=new Set(['save','capture','settings','documents','help','profile','storage','shortcuts','mac-display','firmware','boot-options','os-versions','device-settings']);
 const examples=new Set(['1/2+1/3','nSolve(3x-7=5x-1,x)','sumSeq(k^2,k,1,10)','nCr(8,3)',

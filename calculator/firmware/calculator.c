@@ -28,7 +28,7 @@ _Static_assert(offsetof(Mailbox, results) == 512, "mailbox layout");
 static volatile Mailbox *const io = (volatile Mailbox *)0x10000000;
 
 enum Error { OK, SYNTAX, PARENS, UNKNOWN, UNDEFINED, DOMAIN, TOO_LONG, DIV_ZERO, RANGE,
-    WORK_LIMIT, NO_DERIVATIVE, NO_CONVERGENCE };
+    WORK_LIMIT, NO_DERIVATIVE, NO_CONVERGENCE, NO_BRANCH };
 enum Op {
     CONST, VARIABLE, NEG, FACT, PERCENT, PLUS, MINUS, TIMES, DIVIDE, POWER,
     SIN, COS, TAN, ASIN, ACOS, ATAN, SINH, COSH, TANH, SQRT, CBRT, ABS,
@@ -440,9 +440,9 @@ static double selected_value(unsigned mark) {
     if (code[mark].op == WHEN) {
         double test = evaluate(block+1, code[block].end);
         unsigned selected = test ? 1 : 2;
-        if (err == UNDEFINED && count == 4) { err = OK; selected = 3; }
+        if ((err == UNDEFINED || err == NO_BRANCH) && count == 4) { err = OK; selected = 3; }
         if (err) return NAN;
-        if (selected >= count) { fail(UNDEFINED); return NAN; }
+        if (selected >= count) { fail(NO_BRANCH); return NAN; }
         for (unsigned j = 0; j < selected; ++j) block = code[block].end;
         return evaluate(block+1, code[block].end);
     }
@@ -453,7 +453,7 @@ static double selected_value(unsigned mark) {
         if (take) return evaluate(block+1, code[block].end);
         block = code[test].end;
     }
-    fail(UNDEFINED);
+    fail(NO_BRANCH);
     return NAN;
 }
 

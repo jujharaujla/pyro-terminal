@@ -56,6 +56,14 @@ test('direct bound entry, keypad shortcuts and upper-bound feedback do not edit 
   await expect(p.locator('.entry')).toHaveAttribute('aria-valuetext','(x+1)^2-1');
 });
 
+test('typed graph bounds include exact endpoints without admitting a nearby zero outside',async({page:p})=>{
+  await open(p,'x*(x-2)');
+  await tap(p,'menu','6','1','0','.','1','Enter','2','Enter');
+  await expect(trace(p)).toHaveText('Zero ≈ (2, 0)');
+  await tap(p,'Escape','menu','6','1','0','.','1','Enter','1','.','9','Enter');
+  await expect(p.locator('.lcd-error')).toContainText('No zero found');
+});
+
 test('trace reports holes, refuses to pin undefined points and uses the underlying function between samples',async({page:p})=>{
   await open(p,'1/x');
   await begin(p);

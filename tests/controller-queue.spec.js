@@ -41,3 +41,31 @@ for(const detached of [false,true])test('rapid formulas stay ordered on the '+(d
   await expect(keypad.locator('#keys [data-key="Control"]')).toHaveAttribute('aria-pressed','false');
   if(detached)await keypad.close();
 });
+
+test('Select All replaces the active editor without changing another view',async({page:p})=>{
+  await p.goto('./#controller');
+  const lcd=s=>p.frameLocator('iframe').locator(s);
+  const key=async(...list)=>{
+    for (const k of list){
+      const selector='[data-key="'+k+'"]';
+      if(await p.locator('#alpha '+selector).count()&&await p.locator('#alpha').isHidden())
+        await p.locator('#keys [data-key=alphabet]').click();
+      await p.locator('#keys '+selector).click();
+    }
+  };
+  await expect(p.locator('#pair-state')).toHaveText('Connected');
+  await key('a','Control','/','1','7','Tab','2','3','Control','a');
+  await expect(lcd('.entry mark .ratio')).toBeVisible();
+  await key('6','*','7','Enter');
+  await expect(lcd('output')).toHaveText('42');
+  await key('Control','n','6','r','e','d','Enter','5','6','ArrowLeft','Control','a','9');
+  await expect(lcd('#notes')).toHaveValue('9');
+  await key('scratch');
+  await expect(lcd('output')).toHaveText('42');
+  await key('6','4');
+  await lcd('.entry').click();
+  await p.keyboard.press('Control+a');
+  await expect(lcd('.entry mark')).toHaveText('64');
+  await key('7','Enter');
+  await expect(lcd('output').last()).toHaveText('7');
+});

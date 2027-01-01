@@ -195,7 +195,7 @@ export class GraphTools {
     const s=this.selection;
     if (!s) return '';
     const prompt=s.kind==='slope'?'x?':s.from===null?'lower bound?':'upper bound?';
-    const value=escape(format(coord(this.g,s.position),7));
+    const value=escape(format(s.entered??coord(this.g,s.position),7));
     const bar=(position,fixed='')=>`<i class="bound-line ${fixed}" style="left:${position/3.2}%"></i>`;
     const range=s.from===null?'':`<i class="bound-range" style="left:${Math.min(s.position,s.from)/3.2}%;width:${Math.abs(s.position-s.from)/3.2}%"></i>`;
     const ico=operationIcon({kind:'analyze'},Object.keys(tools).indexOf(s.kind));
@@ -203,17 +203,24 @@ export class GraphTools {
       <button class="graph-mode" title="${tools[s.kind]}" aria-label="Exit ${tools[s.kind]}" data-cmd="plot:cancel">${ico}</button>
       <span>${prompt} ${value}</span></div>`;
   }
-  async pick(x) {
+  async pick(position,entered) {
     const s=this.selection;
-    if (x!==undefined) s.position=clamp(x,0,320);
+    if (position!==undefined) {
+      s.position=clamp(position,0,320);
+      s.entered=entered;
+    }
+    // Preserve typed coordinates separately from the LCD cursor. Turning
+    // 2 into a pixel and back can exclude the root at the upper bound.
+    const to=s.entered??coord(this.g,s.position);
     if (s.kind!=='slope' && s.from===null) {
       s.from=s.position;
+      s.lower=to;
+      s.entered=undefined;
       s.position=Math.min(320,s.position+160);
       return this.calc.render();
     }
-    const {calc,g}=this;
-    const from=coord(g,s.from??s.position),to=coord(g,s.position);
-    const result=await analyze(calc.request,{...calc.doc,vars:calc.scope.vars},calc.settings,{...s,from,to});
+    const {calc}=this;
+    const result=await analyze(calc.request,{...calc.doc,vars:calc.scope.vars},calc.settings,{...s,from:s.lower??to,to});
     this.selection=null;
     calc.mark(result);
   }
@@ -221,7 +228,10 @@ export class GraphTools {
     const s=this.selection;
     if (k==='Escape') { this.selection=null; return this.calc.render(); }
     if (press(k)) return this.pick();
-    if (k==='ArrowLeft'||k==='ArrowRight') s.position=clamp(s.position+(shift?1:5)*(k==='ArrowRight'?1:-1),0,320);
+    if (k==='ArrowLeft'||k==='ArrowRight') {
+      s.entered=undefined;
+      s.position=clamp(s.position+(shift?1:5)*(k==='ArrowRight'?1:-1),0,320);
+    }
     if (k==='ArrowUp'||k==='ArrowDown') {
       const list=curves(this.g);
       if (list.length>1) {

@@ -9,6 +9,7 @@ const errors = [
   'Cannot divide by zero.', 'Result out of range.',
   'Calculation limit reached. Reduce the range or simplify the expression.',
   'Derivative unavailable at this point.', 'Integral did not converge.',
+  'No matching condition. Add a default value.',
 ];
 
 export function validatePair(boot, flash) {

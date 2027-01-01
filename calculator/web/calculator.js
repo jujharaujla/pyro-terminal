@@ -866,6 +866,24 @@ export class Calculator {
       }
       return this.render();
     }
+    if (ctrl && k==='a') {
+      // Restrict Select All to the current editor. No page-level DOM
+      // selection or system clipboard is available to a remote keypad.
+      if (this.editingText) {
+        if ($('notes')) {
+          $('notes').focus({preventScroll:true});
+          $('notes').select();
+        } else if (this.page==='notes') this.notes.selectPart();
+        return;
+      }
+      if (this.page==='calculate'||this.page==='graph'&&this.doc.graph.entry) {
+        if (this.tape.active) this.tape.cancel();
+        this.cursor=this.input.length;
+        this.anchor=this.cursor?0:null;
+        return this.render();
+      }
+      return;
+    }
     if (this.page==='sorter' && (this.documents.sorting.grabbing || ctrl && ['c','x','v'].includes(k)) && k!=='Home')
       return this.documents.sorting.key(k,ctrl,shift);
     if (this.page==='calculate') {

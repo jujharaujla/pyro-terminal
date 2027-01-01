@@ -28,6 +28,14 @@ export async function analyze(request, doc, settings, {kind,curve,other,from,to}
     const b = await read(g,start,step,count);
     return a.map((y,i)=>y-b[i]);
   };
+  // A sample grid may end a few bits short of, or beyond, its closed
+  // interval. Use the actual bound at the last point in those cases.
+  const grid = async (a,b,n) => {
+    const step=(b-a)/n;
+    const values=await sample(a,step,n+1);
+    if (a+n*step!==b) values[n]=(await sample(b,0,1))[0];
+    return values;
+  };
   const result = (x,y,amount) => ({kind,curve,from,to,x:finite(x),y:finite(y),
     amount:amount === undefined ? undefined : finite(amount)});
   if (kind === 'slope') {
@@ -52,11 +60,11 @@ export async function analyze(request, doc, settings, {kind,curve,other,from,to}
     // Compare composite Simpson rules on successively finer grids. A second
     // grid with a different number of steps catches common aliasing cases.
     let prev;
-    const coarse = (await sample(from,(to-from)/30,31)).map(finite);
+    const coarse = (await grid(from,to,30)).map(finite);
     const coarseStep = Math.max(...coarse.slice(1).map((v,i)=>Math.abs(v-coarse[i])));
     for (const n of [32,64,128,256,512]) {
       const h = (to-from)/n;
-      const y = (await sample(from,h,n+1)).map(finite);
+      const y = (await grid(from,to,n)).map(finite);
       let sum = y[0]+y[n];
       for (let i=1;i<n;i++) sum += (i%2 ? 4 : 2)*y[i];
       const estimate = finite(h*sum/3);
@@ -76,13 +84,13 @@ export async function analyze(request, doc, settings, {kind,curve,other,from,to}
     for (let pass=0;pass<9;pass++) {
       const n = pass===0 ? 160 : 32;
       const step = (hi-lo)/n;
-      const values = await sample(lo,step,n+1);
+      const values = await grid(lo,hi,n);
       let i = 0;
       for (let j=0;j<=n;j++) {
         finite(values[j]);
         if (score(values[j]) < score(values[i])) i = j;
       }
-      const x = lo+i*step;
+      const x = i===n ? hi : lo+i*step;
       if (!best || score(values[i]) < score(best.y)) best = {x,y:values[i]};
       if (step < 1e-10 * Math.max(1,Math.abs(x))) break;
       hi = Math.min(hi,x+step);
@@ -96,14 +104,14 @@ export async function analyze(request, doc, settings, {kind,curve,other,from,to}
   }
 
   const n = 128, h = (to-from)/n;
-  const ys = await sample(from,h,n+1);
+  const ys = await grid(from,to,n);
   // Search left to right. A sign change alone is insufficient at a pole.
   for (let i=0;i<=n;i++) {
-    const x = from+i*h;
+    const x = i===n ? to : from+i*h;
     if (!Number.isFinite(ys[i])) continue;
     if (ys[i] === 0) return result(x,await value(x));
     if (i>0 && Number.isFinite(ys[i-1]) && Math.sign(ys[i]) !== Math.sign(ys[i-1])) {
-      let lo = x-h, hi = x;
+      let lo = from+(i-1)*h, hi = x;
       const reference = Math.max(Math.abs(ys[i-1]),Math.abs(ys[i]));
       for (let pass=0;pass<55;pass++) {
         const mid = lo+(hi-lo)/2;

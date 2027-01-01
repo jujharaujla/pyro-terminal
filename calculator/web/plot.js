@@ -11,7 +11,7 @@ export const sampleCount = W + 1;
 export const plotHeight=213;
 export const graphHeight=g=>g.height||g.width*plotHeight/W;
 const label = (x,y,t,anchor='start') => `<text x="${x}" y="${y}" fill="#101010" text-anchor="${anchor}" font-family="Handheld,Arial,sans-serif" font-size="9.4" stroke="white" stroke-width="2" paint-order="stroke">${t}</text>`;
-export const coord = (graph,i) => graph.cx + graph.width * (i/W - .5);
+export const coord = (graph,i) => graph.cx + graph.width * (i-W/2)/W;
 
 export function graphSVG(graph, curves, trace, marker=null, height=181, relations=[],width=320,annotations={}) {
   // Splitting the page compresses the horizontal axis. Keep screen fonts,

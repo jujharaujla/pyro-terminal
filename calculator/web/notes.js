@@ -136,6 +136,14 @@ export class Notes {
     this.boxes.splice(this.region,0,emptyBox(start,source));
     this.calc.touch();this.edit(this.region);
   }
+  selectPart() {
+    const node=document.querySelector(`#note-page [data-part="${this.region}"]`);
+    if (!node) return;
+    node.focus({preventScroll:true});
+    getSelection().selectAllChildren(node);
+    this.remembered=[+node.dataset.start,+node.dataset.end];
+    this.calc.cursor=+node.dataset.end;
+  }
   insertText(s) {
     const {doc,region}=this;
     const {start,end}=part(doc,region);

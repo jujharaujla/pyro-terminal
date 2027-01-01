@@ -113,6 +113,9 @@ const graphTool = (kind,f,from,to,g='')=>{
 test('numeric graph tools find zeros, tangencies, intersections, extrema and definite integrals',async()=>{
   const near = (x,y) => assert.ok(Math.abs(x-y)<1e-6, x+' expected '+y);
   near((await graphTool('zero','x^2-2',0,2)).x,Math.SQRT2);
+  assert.equal((await graphTool('zero','x-0.1',-12,.1)).x,.1);
+  assert.equal((await graphTool('zero','x*(x-2)',.1,2)).x,2);
+  await assert.rejects(graphTool('zero','x-2',0,1.999),/No zero/);
   near((await graphTool('zero','(x-1.42)^2',0,2)).x,1.42);
   near((await graphTool('zero','(x+2.137)^2*(x-1.0001)^2',1,2)).x,1.0001);
   near((await graphTool('zero','(x-1.9999)^2',1,2)).x,1.9999);

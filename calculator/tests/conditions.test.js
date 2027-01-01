@@ -23,6 +23,10 @@ test('the ARM guest selects just one value per sample and preserves gaps at a mi
   assert.equal(at('when(x≠0,2,1/0)',2),2);
   assert.equal(at('when(not(x=0),5,z)',1),5);
   assert.equal(at('when(x=2,1,2,3)'),3);
+  assert.throws(()=>at('piecewise(77,5<0,88,2=3)'),/No matching condition/);
+  assert.throws(()=>at('when(1=2,3)'),/No matching condition/);
+  assert.throws(()=>at('when(1=1,z,7)'),/Variable has no value/);
+  assert.equal(at('when(when(0,1),2,3,4)'),4);
   assert.equal(at('when(1<x<3,42,-1)',8),-1);
   assert.equal(at('when(2<=x and x<=4 or x=-2,1,0)',-2),1);
   assert.equal(at('sumSeq(when(i>0,i,-i),i,-2,2)'),6);
