@@ -5,7 +5,7 @@ import {distribution,distributionNames} from './distributions.js';
 import {numericExtremum} from './extrema.js';
 import {splitTop} from './solve.js';
 import {cellOp,exactValue} from './rational.js';
-import {real,isList,isMatrix,isCell,maxList,scalarAnswer,validSystem} from './answer-data.js';
+import {real,isList,isMatrix,isCell,maxList,maxSide,scalarAnswer,validSystem} from './answer-data.js';
 import {linSolve} from './algebra.js';
 import {polynomial,roots} from './polynomial.js';
 import {complex,complexOp,conjugate,modulus,pair,promote} from './complex.js';
@@ -215,11 +215,18 @@ export async function specialResult(expr,{scope,previous,request,options,approxi
       const values=await many(parts);
       return isList(values)?values:invalid();
     }
-    if(s.startsWith('[[')&&s.endsWith(']]')){
-      const rows=s.slice(2,-2).split(/\]\s*\[/);
-      if(rows.length>10)invalid();
+    if(s.startsWith('[')&&s.endsWith(']')){
+      // Single brackets are a row vector. Named and computed subscripts
+      // were peeled off above, so m[1,2] still addresses one cell.
+      const rows=s.startsWith('[[')&&s.endsWith(']]')?
+        s.slice(2,-2).split(/\]\s*\[/):[s.slice(1,-1)];
+      if(rows.length>maxSide)invalid();
       const matrix=[];
-      for(const row of rows)matrix.push(await many(splitTop(row)));
+      for(const row of rows){
+        const cells=splitTop(row);
+        if(cells.length>maxSide)invalid();
+        matrix.push(await many(cells));
+      }
       if(!isMatrix(matrix))throw Error('Use equally long rows, up to 10 × 10.');
       return matrix;
     }
@@ -341,9 +348,12 @@ export async function specialResult(expr,{scope,previous,request,options,approxi
         const list=vector(a),cols=b==null?list.length:integer(b);
         return grid(Math.ceil(list.length/cols),cols,(i,j)=>list[i*cols+j]??zero);
       }
-      case 'dotp':return dot(vector(a),vector(b));
-      case 'crossp':{
-        const v=cross(vector(a),vector(b));
+      case 'dotp':case 'crossp':{
+        const left=vector(a),right=vector(b);
+        if (isList(a)!==isList(b) || isMatrix(a) && (a.length===1)!==(b.length===1))
+          throw Error('Use two lists, two row vectors or two column vectors.');
+        if (name==='dotp')return dot(left,right);
+        const v=cross(left,right);
         return isList(a)?v:a.length===1?[v]:v.map(x=>[x]);
       }
       case 'unitv':case 'norm':{

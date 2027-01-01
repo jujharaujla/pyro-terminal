@@ -244,6 +244,17 @@ test('a square root spans the full fraction and preserves its editable slots',as
   await expect(p.locator('.history .root-stem')).toHaveText('√');
 });
 
+test('row vectors display as one row and subscripts stay editable',async({page:p})=>{
+  for(const [q,value] of [['dotp([1,-2,3],[-4,5,6])','4'],['crossp([1,2],[3,4])',null],['[7,8][1,2]','8']]){
+    await p.keyboard.type(q);
+    await expect(entry(p)).toHaveAttribute('aria-valuetext',q);
+    await expect(entry(p).locator('.math-matrix')).toHaveCount(value==='8'?1:2);
+    await press(p,'Enter');
+    if(value)await expect(output(p)).toHaveText(value);
+    else await expect(output(p).locator('.math-row > span')).toHaveText(['0','0','−2']);
+  }
+});
+
 test('multi-letter values, logical results and direct list indexing survive reload',async({page:p})=>{
   for(const [q,wanted] of [['5/6→alpha','5/6'],['ALPHA+1/6','1'],['scores2:={2,7,9}','{2,7,9}'],
     ['scores2[2]','7'],['2+3=5','true'],['1/10+2/10>3/10','false']]){

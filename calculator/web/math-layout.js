@@ -1,4 +1,4 @@
-import {answerText} from './answer-data.js';
+import {answerText,maxSide} from './answer-data.js';
 import {factorText,fractionParts} from './number-tools.js';
 import { escape } from './ui.js';
 import { pretty, format } from './workspace.js';
@@ -89,6 +89,13 @@ export function fields(source,pairs=groups(source)) {
     if (source[open]==='[') {
       const grid=matrixFields(open,end,pairs);
       if (grid)result.set(open,{start:open,end,kind:'matrix',...grid});
+      else if (commas.length && commas.length<maxSide &&
+          (!before.trimEnd()||'(:,=+-*/^'.includes(before.trimEnd().at(-1)))) {
+        // A standalone [x,y] is one row. A trailing subscript or the
+        // inner row of a full matrix must not gain another pair of bars.
+        const slots=slotsOf(pairs.get(open));
+        result.set(open,{start:open,end,kind:'matrix',cols:slots.length,slots});
+      }
       continue;
     }
     if (source[open]==='{') {

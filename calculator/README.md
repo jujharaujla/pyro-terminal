@@ -44,6 +44,7 @@ These examples check selected workflows. The browser renders its own fonts, icon
 
 ## Graphs and storage
 
+- **Vectors** accept row entry such as `dotP([1,-2,3],[-4,5,6])`, which gives 4. Following the [TI reference](https://education.ti.com/-/media/TI-Nspire_Reference_Guide_EN_GB.pdf#page=35), `crossP` takes two lists, two rows or two columns of length two or three. Try `crossP([1,2],[3,4])` for a row with entries 0, 0 and −2.
 - **Graph Trace** accepts a typed x value, including expressions such as `1/2`. Use **Menu → 5 → 1**, press Enter to jump and Enter again to leave a point. Click a point to remove it. Type lower and upper bounds during graph analysis.
 - **Ctrl+T** opens a linked function table. Switch focus with **Ctrl+Tab**. In the table, **Menu → 2 → 5** changes start, step and Auto/Ask modes.
 - **Save options** stays visible when storage fails. A second tab can keep its own temporary Guest draft through reloads when session storage is available. Export before closing. After closing the other tab, choose **Save to Guest** to keep this work as new documents. For existing JSON backups choose **Settings → Storage → Import as copies**. **Restore** still replaces the current workspace.

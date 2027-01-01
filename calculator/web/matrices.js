@@ -29,7 +29,9 @@ export function dot(a,b) {
   return a.reduce((s,x,i)=>sum(s,mul(x,b[i])),zero);
 }
 export function cross(a,b) {
-  if (a.length!==3 || b.length!==3) throw Error('Use two three-dimensional vectors.');
+  if (a.length!==b.length || ![2,3].includes(a.length))
+    throw Error('Use two vectors of the same length, 2 or 3.');
+  if (a.length===2)return [zero,zero,diff(mul(a[0],b[1]),mul(a[1],b[0]))];
   return a.map((_,i)=>{
     const j=(i+1)%3,k=(i+2)%3;
     return diff(mul(a[j],b[k]),mul(a[k],b[j]));

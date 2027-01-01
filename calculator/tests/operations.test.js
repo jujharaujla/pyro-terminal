@@ -72,6 +72,24 @@ test('matrix arithmetic, transposition, elimination, negative powers, solutions,
     '[[1,2]]*[[1,2]]','det([[1,2]])','m^100','m+{1,2}','det(m]]','m/0','newMat(1,11)'])
     await assert.rejects(solve(s,{scope:storage}),undefined,s);
 });
+test('row vector entry, orientation, and two-dimensional cross products',async()=>{
+  await check({
+    'dotP([1,-2,3],[-4,5,6])':'4',
+    'crossP([1,-2,3],[-4,5,6])':'[[-27,-18,-3]]',
+    'crossP([1,2],[3,4])':'[[0,0,-2]]',
+    'crossP({1/3,2/3},{1,1})':'{0,0,-1/3}',
+    'crossP([[1][2]],[[3][4]])':'[[0][0][-2]]',
+    'dotP([[1][2]],[[3][4]])':'11',
+    'transpose([4,5])':'[[4][5]]','[9,7,8][1,2]':'7',
+    'dotP([1/3,1/2],[3,6])':'4',
+    'unitV([3,4])':'[[0.6,0.8]]',
+  });
+  for (const s of ['dotP([1,2],[[3][4]])','crossP([[1][2]],[3,4])',
+    'crossP([1],[2])','dotP({1,2},[3,4])','crossP({1,2},{1,2,3})',
+    'crossP({1,2,3,4},{1,2,3,4})','[1,2,3,4,5,6,7,8,9,10,11]','[1,]','[1,2][0,1]'])
+    await assert.rejects(solve(s),undefined,s);
+});
+
 test('lists, statistical aggregates and vectors preserve exact answers and the ordering of inputs',async()=>{
   await check({
     'dotP({1,2,3},{4,5,6})':'32','crossP({1,0,0},{0,1,0})':'{0,0,1}',
