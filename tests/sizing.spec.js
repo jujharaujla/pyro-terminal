@@ -87,6 +87,30 @@ test('phone zoom leaves reset, Studio and the full keypad reachable',async({page
   await expect(p.locator('[data-size=fit]')).toHaveText('90%');
   await expect(f(p,'output')).toHaveText('5');
 });
+test('changing scale and view preserves the plotted coordinates',async({page:p})=>{
+  await p.goto('./');
+  await device(p);
+  await f(p,'[data-key=b]').click();
+  await p.keyboard.type('x');
+  await p.keyboard.press('Enter');
+  const plot=f(p,'#plot svg');
+  await expect(f(p,'#plot [data-cmd="plot:edit:0"]')).toBeVisible();
+  const labels=await plot.locator('text:not([data-cmd])').allTextContents();
+  await expect(plot).toHaveAttribute('viewBox','0 0 320 213');
+  for(const key of ['End','Home']){
+    await f(p,'.scale-tools input').press(key);
+    await expect(plot).toHaveAttribute('viewBox','0 0 320 213');
+    await expect(plot.locator('text:not([data-cmd])')).toHaveText(labels);
+  }
+  await studio(p);
+  await f(p,'[data-key=Control]').click();
+  await f(p,'[data-key=t]').click();
+  await expect(f(p,'#values tbody tr').nth(4).locator('td')).toHaveText(['4','4']);
+  await expect(plot).toHaveAttribute('viewBox','0 0 160 213');
+  await expect(plot.locator('text:not([data-cmd])')).toHaveText(labels);
+  await p.locator('[data-size=larger]').click();
+  await expect(plot.locator('text:not([data-cmd])')).toHaveText(labels);
+});
 test('the old site cookie path remains valid after choosing an optional profile',async({page:p,context,baseURL})=>{
   await p.goto('./');
   await device(p);

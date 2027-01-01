@@ -3,7 +3,7 @@ import {operationIcon} from './menu-symbols.js';
 import { escape, dialog, close, notice } from './ui.js';
 import { format, pretty, clamp, maxCurves } from './workspace.js';
 import { analyze, tools } from './analysis.js';
-import { coord } from './plot.js';
+import { coord, graphHeight } from './plot.js';
 import { Equations } from './graph-equations.js';
 import { relationPoints } from './relations.js';
 
@@ -149,7 +149,7 @@ export class GraphTools {
     if (cmd==='square') g.height=0;
     if (cmd==='fit') {
       const values=(await calc.plotData(g,coord(g,0),g.width/320,321)).flatMap(x=>Array.from(x).filter(Number.isFinite));
-      const frame={...g,height:g.height||g.width*213/320};
+      const frame={...g,height:graphHeight(g)};
       for (const row of await this.equations.data()) {
         if (!row.error) for (const point of relationPoints(row,frame)) if (point) values.push(point[1]);
       }
@@ -167,7 +167,7 @@ export class GraphTools {
     this.change();
   }
   windowForm(stepOnly) {
-    const {calc,g}=this, h=g.height||g.width*213/320;
+    const {calc,g}=this, h=graphHeight(g);
     calc.render();
     const field=(key,label,value)=>`<label>${label}<input name="${key}" required type="number" step="any" value="${number(value)}"></label>`;
     const fields=stepOnly?field('step','Trace Step',g.traceStep||g.width/64):

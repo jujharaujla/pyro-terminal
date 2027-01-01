@@ -323,7 +323,7 @@ export function selectionStep(source,anchor,cursor,right,history=false) {
   return {anchor:anchor===edge?null:anchor,cursor:edge};
 }
 
-export function mathHTML(source,cursor=null,selection=null) {
+export function mathHTML(source,cursor=null,selection=null,scope=null) {
   source=source.replace(/\b[a-z][a-z0-9]+(?=\s*\()/gi,s=>commandCase.get(s.toLowerCase())??s);
   const live=cursor!==null, forms=fields(source);
   if (!live) {
@@ -332,13 +332,21 @@ export function mathHTML(source,cursor=null,selection=null) {
       const whole=selection&&selection[0]===0&&selection[1]===source.length;
       const side=(s,start)=>{
         const range=selection&&!whole?[Math.max(0,selection[0]-start),Math.min(s.length,selection[1]-start)]:null;
-        return mathHTML(s,null,range&&range[0]<range[1]?range:null);
+        return mathHTML(s,null,range&&range[0]<range[1]?range:null,scope);
       };
       const top=side(sides[0],source.indexOf(sides[0]));
       const bottom=side(sides[1],source.lastIndexOf(sides[1]));
       const html=`<span class="ratio"><span>${top}</span><span class="sr-only">/</span><span>${bottom}</span></span>`;
       return whole?'<mark>'+html+'</mark>':html;
     }
+  }
+  // User-defined names on the Scratchpad use math italics. Keep the
+  // individual cursor targets and leave built-in commands upright.
+  const italic=new Set();
+  if(scope) for(const token of source.matchAll(/[a-z][a-z0-9]+/gi)) {
+    const id=token[0].toLowerCase();
+    if([scope.functions,scope.vars,scope.collections].some(dict=>dict && Object.hasOwn(dict,id)))
+      for(let n=0;n<id.length;n++) italic.add(token.index+n);
   }
   const at=i=>cursor===i?caret:'';
   const point=(i,content)=>live?`<span data-cmd="cursor:${i}">${content}</span>`:content;
@@ -415,7 +423,7 @@ export function mathHTML(source,cursor=null,selection=null) {
       } else if (!live && /^pi\b/i.test(source.slice(i,to))) {
         html+='π'; i+=2;
       } else {
-        const letter=/[a-z]/i.test(char) && !/[a-z]/i.test(source[i-1]??'') && !/[a-z]/i.test(source[i+1]??'');
+        const letter=italic.has(i) || /[a-z]/i.test(char) && !/[a-z]/i.test(source[i-1]??'') && !/[a-z]/i.test(source[i+1]??'');
         const symbol=char==='*'||char==='×'?'·':escape(pretty(char));
         html+=point(i,letter?'<var>'+symbol+'</var>':symbol);
         i+=char.length;

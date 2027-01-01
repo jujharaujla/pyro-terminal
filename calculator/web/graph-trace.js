@@ -1,11 +1,10 @@
 import {clamp,format,complete,graphColors} from './workspace.js';
-import {coord} from './plot.js';
+import {coord,graphHeight as height} from './plot.js';
 import {relationPoints,relationPoint} from './relations.js';
 import {dialog,close,escape} from './ui.js';
 
 const isEnter=k=>k==='Enter'||k==='select'||k==='Return';
 const cap=1e10;
-const height=g=>g.height||g.width*213/320;
 const frame=g=>({...g,height:height(g)});
 const clean=x=>Number(x.toPrecision(14));
 const visible=(center,span,v)=>Math.abs(v-center)<=span*.5;

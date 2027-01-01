@@ -26,6 +26,17 @@ test('the two separate worker caches boot and reconnect offline',async({page:p,c
   await f.locator('body').evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
   const scopes=await p.evaluate(async()=>(await navigator.serviceWorker.getRegistrations()).map(r=>new URL(r.scope).pathname).sort());
   expect(scopes).toEqual(['/firebird-calculator/','/firebird-calculator/handheld/']);
+  // Open copies of the previous root calculator use this handshake
+  // to offer Save & Restart instead of losing an in-progress draft.
+  await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  const current=await p.evaluate(()=>new Promise(resolve=>{
+    const sw=navigator.serviceWorker;
+    sw.addEventListener('message',e=>{
+      if (e.source===sw.controller&&e.data?.type==='firebird-version') resolve(e.data.version);
+    });
+    sw.controller.postMessage('firebird-version');
+  }));
+  expect(current).toEqual(await p.locator('html').getAttribute('data-release'));
   await context.setOffline(true);
   await p.reload({waitUntil:'domcontentloaded'});
   await expect(p.locator('#pair-state')).toHaveText('Connected');

@@ -1,4 +1,5 @@
 import {expandFunctions} from './functions.js';
+import {graphHeight} from './plot.js';
 import { $, escape, dialog, close, notice } from './ui.js';
 import { mathOptions, format, clamp } from './workspace.js';
 import { evaluateRelation, relationPoint, relationPoints, relationTypes, maxRelations, translateRelation,
@@ -138,8 +139,7 @@ export class Equations {
     catch (error) { node.textContent=error.message;return; }
     if (!node.isConnected || g!==this.g) return;
     const plot=$('plot');
-    const aspect=plot?.clientWidth ? plot.clientHeight/plot.clientWidth/(g.split?2:1) : 213/320;
-    const frame={...g,height:g.height||g.width*aspect};
+    const frame={...g,height:graphHeight(g)};
     const {rows,start,stride,count}=coordinateRows(row,g,frame);
     if (cmd) {
       if (cmd.startsWith('step-')) {

@@ -106,7 +106,7 @@ export function openLink({remote,change,feedback,capture,detach,openStudio}) {
       if (data.type==='bye') return disconnect();
       if (!Number.isSafeInteger(data.id)) return;
       const {key,ctrl,shift,type,text,id}=data;
-      const allowed=type==='key'||type==='insert';
+      const allowed=type==='key'||type==='insert'||type==='evaluate';
       const denied={type:'result',ok:false,message:'Unavailable on this keypad.'};
       if (++count>32 || !allowed) {
         count--;port1.postMessage({...denied,id});return;

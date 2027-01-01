@@ -4,8 +4,8 @@ import { mathHTML, selectionStep } from './math-layout.js';
 
 // Paint the selection inside its template. The original text still drives
 // copying, insertion and undo, independent of the LCD presentation.
-export function selectionHTML(text,anchor,cursor,live=false) {
-  return mathHTML(text,live?cursor:null,[Math.min(anchor,cursor),Math.max(anchor,cursor)]);
+export function selectionHTML(text,anchor,cursor,live=false,scope=null) {
+  return mathHTML(text,live?cursor:null,[Math.min(anchor,cursor),Math.max(anchor,cursor)],scope);
 }
 
 function answer(row) {
@@ -107,7 +107,7 @@ export class History {
   }
   part(i,result,html) {
     const selected=this.index===i && this.result===result;
-    if (selected && this.anchor!=null) html=selectionHTML(this.text,this.anchor,this.edge);
+    if (selected && this.anchor!=null) html=selectionHTML(this.text,this.anchor,this.edge,false,this.calc.scope);
     const tag=result?'output':'span';
     return `<${tag} data-cmd="${result?'result':'recall'}:${i}"${selected?' class="recalled'+(this.anchor==null?' whole':'')+'"':''}>${html}</${tag}>`;
   }

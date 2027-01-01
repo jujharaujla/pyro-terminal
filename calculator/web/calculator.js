@@ -24,7 +24,7 @@ import { activityHTML, activityCommand } from './activities.js';
 import { GraphTools } from './graph-tools.js';
 import {GraphTrace} from './graph-trace.js';
 import {FunctionTable} from './function-table.js';
-import { graphSVG, sampleCount, coord } from './plot.js';
+import { graphSVG, sampleCount, coord, plotHeight, graphHeight } from './plot.js';
 import { exactValue, numeric } from './rational.js';
 import { columns, rows, cellKey, columnData, evaluateSheet, toCSV } from './sheet.js';
 
@@ -75,8 +75,8 @@ function popupHTML(p,depth=0) {
 }
 
 // Typeset the answer history without accepting markup from a document.
-export function historyMath(value) {
-  return mathHTML(value);
+export function historyMath(value,scope) {
+  return mathHTML(value,null,null,scope);
 }
 
 // A condition used as a branch or an equation inside a solver does not
@@ -1089,7 +1089,7 @@ export class Calculator {
   }
   editor(hint) {
     const source=this.input;
-    const chars=this.anchor==null?mathHTML(source,this.cursor):selectionHTML(source,this.anchor,this.cursor,true);
+    const chars=this.anchor==null?mathHTML(source,this.cursor,null,this.scope):selectionHTML(source,this.anchor,this.cursor,true,this.scope);
     return `<div class="entry" role="textbox" aria-label="Expression" aria-readonly="true" aria-valuetext="${escape(source)}" data-cmd="cursor:${source.length}">
       <span class="entry-text">${chars}${source||!hint?'':`<em>${hint}</em>`}</span>
     </div>`;
@@ -1097,7 +1097,7 @@ export class Calculator {
   calcHTML() {
     return `<div class="paper">
       <div class="tape">${this.doc.history.map((row,i) =>
-        `<button class="history${row.fit||row.summary?' regression-history':''}" data-cmd="recall:${i}" aria-label="Recall ${escape(row.q)} = ${row.done?'Done':row.fit||row.summary?'stat.results':escape(answerText(row,x=>format(x,this.settings)))}">${this.tape.part(i,false,row.fit||row.summary?escape(row.q):historyMath(row.q))}${this.tape.part(i,true,answerHTML(row,this.settings,i))}</button>`).join('')}</div>
+        `<button class="history${row.fit||row.summary?' regression-history':''}" data-cmd="recall:${i}" aria-label="Recall ${escape(row.q)} = ${row.done?'Done':row.fit||row.summary?'stat.results':escape(answerText(row,x=>format(x,this.settings)))}">${this.tape.part(i,false,row.fit||row.summary?escape(row.q):historyMath(row.q,this.scope))}${this.tape.part(i,true,answerHTML(row,this.settings,i))}</button>`).join('')}</div>
       ${this.editor('')}${this.tape.rail()}
     </div>`;
   }
@@ -1125,11 +1125,10 @@ export class Calculator {
     const rows=await this.graphs.equations.data();
     if (!plot.isConnected) return;
     const width=g.split?160:320;
-    const height=width*plot.clientHeight/(plot.clientWidth||width);
-    const frame={...g,height:g.height||g.width*height/320};
+    const frame={...g,height:graphHeight(g)};
     const annotations=await this.probe.data(plot);
     if (!plot.isConnected) return;
-    plot.innerHTML = graphSVG(g,samples,this.trace,this.marker,height,rows,width,annotations);
+    plot.innerHTML = graphSVG(g,samples,this.trace,this.marker,plotHeight,rows,width,annotations);
     this.graphs.equations.attach(plot,rows,frame);
     const issue=rows.find(r=>r.error);
     if (issue && this.trace===null && !this.marker) {

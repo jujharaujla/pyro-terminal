@@ -259,13 +259,19 @@ export class Controller {
       await emu.calc.padKey(key,ctrl===true,shift===true);
       return ok;
     }
-    if (type==='insert' && emu.calc.sample) return fail('Press Esc to close the game first.');
-    if (type==='insert' && validFormula(data.text)) {
+    if (type==='insert'||type==='evaluate') {
+      if (emu.calc.sample) return fail('Press Esc to close the game first.');
+      if (!validFormula(data.text)) return fail('Unsupported input.');
       if (emu.calc.page==='home' && !emu.calc.popup) emu.calc.show('calculate',0);
       if (!['calculate','graph'].includes(emu.calc.page) || emu.calc.popup)
         return fail('Open a Calculate or Graphs entry first.');
       if (emu.calc.input.length+data.text.length-(emu.calc.anchor==null?0:emu.calc.selection.length)>240) return fail('Entry limit reached.');
+      // Keep the formula and its Enter in this port's command queue.
+      // Separate messages can interleave two quick submissions.
       await emu.calc.enqueue(()=>emu.calc.insert(data.text));
+      if (type==='evaluate' && !$('dialog').open && !emu.calc.popup &&
+          (emu.calc.page==='calculate'||(emu.calc.page==='graph'&&emu.calc.doc.graph.entry)))
+        await emu.calc.padKey('Enter',ctrl===true,shift===true);
       return ok;
     }
     return fail('Unsupported input.');

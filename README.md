@@ -37,7 +37,7 @@ The client uses the [protocol documented by MattFor](https://github.com/MattFor/
 
 [Download the offline kit](https://jujharaujla.github.io/firebird-calculator/firebird-workspace.zip) for a computer with Node.js 20 or newer. Extract the entire folder, run `node start.mjs` in it and open the local URL it prints. The loopback server and both sites work without installing dependencies. With the same browser, profile, hostname and port, you can come back to your saved documents. Saves are separate from the hosted site. For just the calculator, [download the standalone ZIP](https://jujharaujla.github.io/firebird-calculator/firebird-offline.zip) and open the extracted index.html.
 
-Run `npm run kit` in a Git checkout after installing the development dependencies below. Packaging also requires Python 3.10 or newer, tar and zip. The script verifies both service-worker manifests, packages the source and license notices and writes `kit/firebird-workspace.zip` separately from the site. Copy it alongside dist/index.html when deploying a release.
+Run `npm run kit` in a Git checkout after installing the development dependencies below. Packaging also requires Python 3.10 or newer, tar and zip. The script verifies both service-worker manifests, packages the source and license notices and writes `kit/firebird-workspace.zip` separately from the site. Publish the generated `site/` directory to include both views, the handheld and the download links.
 
 ## Development
 
@@ -46,8 +46,8 @@ Run `npm run kit` in a Git checkout after installing the development dependencie
 Install Node.js 20 or later. Everything needed for a first run ships in the repository, including the compiled WebAssembly emulator and the original built-in calculator program. No npm dependencies, account, license file or other repository are required for this step.
 
 ```sh
-git clone https://github.com/jujharaujla/pyro-terminal.git
-cd pyro-terminal
+git clone https://github.com/jujharaujla/pyro-terminal.git firebird-workspace
+cd firebird-workspace
 npm start
 ```
 
@@ -76,7 +76,7 @@ FIREBIRD_SIM=1 npm run test:e2e -- tests/paired-device.spec.js
 
 After `npm run build`, run `npm run test:swarm` for 100 isolated controller sessions in each browser. Use `npm run test:swarm -- --project=chromium` for one engine. The tests press the actual browser keypad or send a formula with its visible form. When the keypad yields to an LCD dialog, they choose options on screen. They never connect to a USB device.
 
-The reports in `test-results/controller-reports` record the expected behavior, input, observed LCD state and any assertion error. Set `SWARM_REPORT_DIR` to change that path and `SWARM_SCREENS=1` to include passing LCD images. These are regression tests. The [handheld guide](https://education.ti.com/-/media/8E397FE4BC834CB988CD75EB8B2F7402) documents the workflows used for comparison. Physical-device verification is pending.
+The reports in `test-results/controller-reports` record the expected behavior, input, observed LCD state and any assertion error. Set `SWARM_REPORT_DIR` to change that path and `SWARM_SCREENS=1` to include passing LCD images. These are regression tests. The [handheld guide](https://education.ti.com/-/media/TI-Nspire_CXII-HH_Guidebook_EN.pdf) documents the workflows used for comparison. Physical-device verification is pending.
 
 To test against an already deployed site, set `FIREBIRD_URL` to the complete HTTPS or localhost URL including the final slash. Set `PW_CHANNEL=chrome` to use installed Chrome. The tests use simulated USB devices and fresh browser profiles. Never include personal files in a fixture.
 
@@ -87,7 +87,7 @@ To test against an already deployed site, set `FIREBIRD_URL` to the complete HTT
 - A same-origin, path-checked parent or an explicitly opened keypad gets a dedicated MessagePort. There is no device server, pairing database or cloud account. The app never accepts shell commands, code or arbitrary URLs.
 - The calculator checks keys and commands. A detached keypad can insert math and send keys. Dialogs block input. A Studio screen requires an explicit confirmation on the LCD. The pin gallery and recent keypad labels are in tab memory only.
 - Same-origin checks are a convenience boundary. Only serve trusted projects on a shared origin. Browser storage can be visible to other applications on it. Use a dedicated browser profile for shared devices, export important work, and keep backups private.
-- [Report issues](https://github.com/jujharaujla/pyro-terminal/issues) with your browser, mode and shortest reproducible key sequence. Omit identifiers, classroom records, private backups, ROMs and licensed content.
+- [Report issues](https://github.com/jujharaujla/firebird-calculator/issues) with your browser, mode and shortest reproducible key sequence. Omit identifiers, classroom records, private backups, ROMs and licensed content.
 
 ## License and credits
 

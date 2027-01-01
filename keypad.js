@@ -14,12 +14,14 @@ const match=/^[a-z0-9 +*/().,=\-:^_!?<>%\[\]{}|°π√²×÷−·ⅈ≤≥≠▶
 export function keypad({send,feedback}) {
   const $=id=>document.getElementById(id);
   const pad=$('pad'),buttons=new Map(),keys=$('keys'),tape=$('key-tape');
-  let trail=[],ctrl=false,shift=false;
+  let trail=[],ctrl=false,shift=false,draft=0;
+  const formula=$('formula');
+  formula.addEventListener('input',()=>draft++);
   function clear() {
     ctrl=shift=false;
     for (const k of ['Control','Shift']) buttons.get(k)?.setAttribute('aria-pressed','false');
   }
-  function reset() { clear();trail=[];tape.textContent='No keys yet';$('formula').value=''; }
+  function reset() { clear();trail=[];tape.textContent='No keys yet';formula.value='';draft++; }
   function log(label) {
     trail=trail.slice(-23).concat(label);
     tape.textContent=trail.join('  ');
@@ -79,12 +81,21 @@ export function keypad({send,feedback}) {
   });
   $('expression').onsubmit=async e=>{
     e.preventDefault();
-    const text=$('formula').value.trim();
+    const original=formula.value,text=original.trim();
     if (!text) return feedback('Type an expression first.');
     const submit=e.submitter!==$('expression').querySelector('button:first-of-type');
-    if (await send({type:'insert',text})) {
-      log('Insert');$('formula').value='';
-      if (submit) await key('Enter');
+    // Send an evaluation as one ordered command. A later message must
+    // never land between insertion and Enter, even on a detached keypad.
+    const control=submit&&ctrl,upper=submit&&shift,revision=++draft;
+    if (submit) clear();
+    formula.value='';
+    if (await send({type:submit?'evaluate':'insert',text,ctrl:control,shift:upper})) {
+      if (pad.hidden) return;
+      log('Insert');
+      if (submit) log((control?'ctrl+':'')+(upper?'⇧':'')+labels.Enter);
+    } else if (draft===revision && !formula.value) {
+      // A slow failure should not overwrite what the student typed next.
+      formula.value=original;
     }
   };
   addEventListener('keydown',e=>{

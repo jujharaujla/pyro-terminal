@@ -6,6 +6,10 @@ import {relationPoints,relationPoint} from './relations.js';
 // the polyline at domain holes and large jumps across an asymptote.
 const W = 320;
 export const sampleCount = W + 1;
+// The LCD reserves 27 rows for the header. Keep graph and trace coordinates
+// independent of CSS zoom, the table split and rounded browser pixel sizes.
+export const plotHeight=213;
+export const graphHeight=g=>g.height||g.width*plotHeight/W;
 const label = (x,y,t,anchor='start') => `<text x="${x}" y="${y}" fill="#101010" text-anchor="${anchor}" font-family="Handheld,Arial,sans-serif" font-size="9.4" stroke="white" stroke-width="2" paint-order="stroke">${t}</text>`;
 export const coord = (graph,i) => graph.cx + graph.width * (i/W - .5);
 
@@ -121,7 +125,7 @@ export function graphSVG(graph, curves, trace, marker=null, height=181, relation
     let fallback,placed;
     // Search near each visible point first. If the long formula would
     // cover the plot, fall back to a short, still editable function name.
-    const positions=[-7,16,-14,24];
+    const positions=W<240?[16,-7,-14,24]:[-7,16,-14,24];
     search: for (const short of [false,true]) {
       const text=short?prefix.slice(0,-1):title;
       const w=short?Math.min(width,37):width;
