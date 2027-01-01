@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { blankWorkspace, newBook, activeSheet, newSheet, newPage, newProblem, changeLayout, groupPages, restore, parseLine, toolResults, format, complete } from '../web/workspace.js';
 import { historyMath } from '../web/calculator.js';
-import { graphSVG } from '../web/plot.js';
+import { graphHeight, graphSVG, plotHeight } from '../web/plot.js';
 import { escape } from '../web/ui.js';
 import { navigate } from '../web/home.js';
 
@@ -152,6 +152,30 @@ test('variable assignments respect names, constants and equality',()=>{
     assert.throws(()=>parseLine(v+':=1'));
 });
 
+test('group heights follow structured content and preserve the source punctuation',()=>{
+  const fraction=historyMath('approx((2^8*12)/(42))');
+  assert.equal(fraction.match(/class="math-delimiter"/g).length,2);
+  assert.equal(fraction.replace(/<[^>]*>/g,''),'approx(28·12/42)');
+  assert.doesNotMatch(historyMath('sin(x)+cos(2)'),/math-fenced/);
+  assert.match(historyMath('sqrt((9)/(16))'),/class="root-stem"/);
+});
+
+test('Scratchpad uses the same vertical bounds in the chart, split table and trace',()=>{
+  const graph=newSheet().graph;
+  assert.equal(graphHeight(graph),20*212/319);
+  for(const width of [160,320]){
+    const render=()=>graphSVG(graph,[],null,null,plotHeight,[],width);
+    assert.match(render(),/>6\.65<\/text>/);
+    assert.match(render(),/>−6\.65<\/text>/);
+    graph.height=9;
+    graph.cy=2;
+    assert.equal(graphHeight(graph),9);
+    assert.match(render(),/>6\.5<\/text>/);
+    assert.match(render(),/>−2\.5<\/text>/);
+    graph.height=graph.cy=0;
+  }
+});
+
 test('captions avoid all three visible curves after editing',()=>{
   const graph=newSheet().graph;
   graph.functions=['x^2-2','4-x^2','x/2+1'];
@@ -161,7 +185,7 @@ test('captions avoid all three visible curves after editing',()=>{
   assert.equal(labels.length,3);
   for(const [,width,x,y] of labels)for(const curve of vals){
     for(let i=+x;i<=+x+Number(width);i++){
-      const px=106.5-curve[i]*16;
+      const px=plotHeight/2-curve[i]*plotHeight/graphHeight(graph);
       assert.ok(px<+y-12||px>+y+3,'A label covers a sample');
     }
   }

@@ -13,6 +13,8 @@ Use **−** and **+** to resize. Each view remembers its own setting from 60% to
 3. **Studio → Keypad** opens the [browser controller](https://jujharaujla.github.io/firebird-calculator/#controller). Use **Pop out** to control the browser calculator in a separate window. The physical [USB tools](https://jujharaujla.github.io/firebird-calculator/#usb) are optional and experimental.
 4. **Calculator** returns to the same session. Use **Save** or export a backup before clearing your browser’s storage.
 
+If the keypad asks you to finish a dialog, confirm or cancel it on the calculator screen. The controller keeps your unsent formula and clears the warning when you close the dialog. This also applies to a pop-out keypad.
+
 ### Local calculator options
 
 Choose **Calculator → Model → Boot options** to choose between your authorized saved setups or the built-in calculator. The version catalog contains file metadata. It cannot install an OS or Ndless. The calculator includes two optional original ARM puzzles accessible through Help. Their [native builds and source](https://jujharaujla.github.io/firebird-calculator/firebird-samples.zip) are experimental.
@@ -46,7 +48,7 @@ Run `npm run kit` in a Git checkout after installing the development dependencie
 Install Node.js 20 or later. Everything needed for a first run ships in the repository, including the compiled WebAssembly emulator and the original built-in calculator program. No npm dependencies, account, license file or other repository are required for this step.
 
 ```sh
-git clone https://github.com/jujharaujla/pyro-terminal.git firebird-workspace
+git clone --single-branch --branch source https://github.com/jujharaujla/firebird-calculator.git firebird-workspace
 cd firebird-workspace
 npm start
 ```

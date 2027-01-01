@@ -85,6 +85,7 @@ export const cases=[
     await t.key('Control','Backspace');
     await t.send('6*7');
     await result(t,'42');
+    await t.expect(t.page.locator('#feedback')).toBeHidden({timeout:1200});
   }),
   scenario(86,'Consecutive identical key presses','Four quick taps and a subtraction reach the LCD in order without coalescing.',async t=>{
     await t.key('1','1','1','1','-','1','Enter');
@@ -178,6 +179,7 @@ export const cases=[
     await t.expect(t.lcd('[data-panel=settings-menu]')).toBeVisible();
     await t.lcd('#close-dialog').click();
     await t.expect(t.lcd('.home-menu')).toBeVisible();
+    await t.expect(t.page.locator('#feedback')).toBeHidden({timeout:1200});
   }),
   scenario(96,'Protect work from a second tab','Another tab receives a save warning and can calculate without replacing the first answer.',async t=>{
     await t.key('2','+','8','Enter');

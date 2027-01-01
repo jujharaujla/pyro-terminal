@@ -202,6 +202,16 @@ test('select a complete inner fraction on the entry line and reuse it from histo
   await press(p,'ArrowLeft','Shift+ArrowLeft');
   await expect(entry(p).locator('mark .ratio')).toBeVisible();
   await expect(entry(p).locator('mark sup')).toHaveText('8');
+  const brackets=entry(p).locator('.math-fenced > .math-delimiter');
+  await expect(brackets).toHaveCount(2);
+  await expect(brackets).toHaveText(['(',')']);
+  const selected=await entry(p).locator('mark .ratio').boundingBox();
+  for(const side of await brackets.all()){
+    const fence=await side.boundingBox();
+    expect(fence.y).toBeLessThanOrEqual(selected.y+1);
+    expect(fence.y+fence.height).toBeGreaterThanOrEqual(selected.y+selected.height-1);
+  }
+  await expect(entry(p).locator('.caret')).toHaveCount(1);
   await press(p,'Shift+ArrowRight');
   await expect(entry(p).locator('mark')).toHaveCount(0);
   await expect(entry(p)).toHaveAttribute('aria-valuetext',source);
@@ -214,6 +224,24 @@ test('select a complete inner fraction on the entry line and reuse it from histo
   await expect(entry(p)).toHaveAttribute('aria-valuetext',inner);
   await press(p,'Enter');
   await expect(output(p)).toHaveText('512/7');
+});
+
+test('a square root spans the full fraction and preserves its editable slots',async({page:p})=>{
+  await p.keyboard.type('sqrt((9)/(16))');
+  const root=entry(p).locator('.tall-root');
+  const fraction=root.locator('.ratio');
+  await expect(fraction).toBeVisible();
+  const stem=await root.locator('.root-stem > svg').boundingBox();
+  const body=await fraction.boundingBox();
+  expect(stem.y).toBeLessThanOrEqual(body.y+1);
+  expect(stem.y+stem.height).toBeGreaterThanOrEqual(body.y+body.height-1);
+  await fraction.locator('.math-field').last().click();
+  await expect(fraction.locator('.math-field').last().locator('.caret')).toHaveCount(1);
+  await press(p,'ArrowUp');
+  await expect(fraction.locator('.math-field').first().locator('.caret')).toHaveCount(1);
+  await press(p,'Enter');
+  await expect(output(p)).toHaveText('3/4');
+  await expect(p.locator('.history .root-stem')).toHaveText('√');
 });
 
 test('multi-letter values, logical results and direct list indexing survive reload',async({page:p})=>{

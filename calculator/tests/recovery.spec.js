@@ -88,6 +88,27 @@ test('unavailable storage keeps the warning and offers a download without any re
   await expect(p.locator('dialog [data-action=reload]')).toHaveCount(0);
   expect((await exportWork(p)).documents[0].history[0].v).toBe(5);
 });
+test('scrolling past tall fractions keeps an error above the last answer on a phone',async({page:p})=>{
+  await p.setViewportSize({width:320,height:568});
+  await open(p);
+  for(const q of ['25/6','17/3','92/7','53/9','44/13'])await calc(p,q,q);
+  await p.keyboard.type('44/(13-13)');
+  await p.keyboard.press('Enter');
+  await expect(p.locator('.lcd-error')).toContainText('Cannot divide by zero');
+  const error=await p.locator('.lcd-error').boundingBox();
+  const scroll=await p.locator('.tape').boundingBox();
+  const answer=await p.locator('output').last().boundingBox();
+  const rail=await p.locator('.history-rail').boundingBox();
+  expect(scroll.y).toBeGreaterThanOrEqual(error.y+error.height-1);
+  expect(answer.y).toBeGreaterThanOrEqual(scroll.y-1);
+  expect(answer.y+answer.height).toBeLessThanOrEqual(scroll.y+scroll.height+1);
+  expect(answer.x+answer.width).toBeLessThan(rail.x);
+  await p.locator('[data-key=Control]').click();
+  await p.locator('[data-key=Backspace]').click();
+  await calc(p,'44/(13-5)','11/2');
+  await expect(p.locator('.lcd-error')).toHaveCount(0);
+});
+
 test('a calculation error leaves the entire editable fraction visible and clears on correction',async({page:p})=>{
   await open(p);
   await p.keyboard.type('1/0');

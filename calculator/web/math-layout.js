@@ -79,8 +79,8 @@ function matrixFields(start,end,pairs) {
   if (cols) return {slots,cols};
 }
 
-export function fields(source) {
-  const pairs=groups(source), result=new Map();
+export function fields(source,pairs=groups(source)) {
+  const result=new Map();
   const add=(start,end,kind,slots,loose=false)=>result.set(start,{start,end,kind,slots,loose});
   const operators=['sqrt','√','cbrt','root','abs','log','ncr','npr','mod','^','piecewise','system','dms',
     ...Object.keys(bounded),'nderivative','derivative','\uf008'];
@@ -323,9 +323,21 @@ export function selectionStep(source,anchor,cursor,right,history=false) {
   return {anchor:anchor===edge?null:anchor,cursor:edge};
 }
 
+// Draw tall punctuation at the height of its content. Keep real text for
+// copying and assistive technology, and keep the normal cursor indices.
+function delimiter(side,index,live) {
+  const left=side==='(';
+  const path=left?'M7 1 Q-2 30 7 59':'M1 1 Q10 30 1 59';
+  const cmd=live?' data-cmd="cursor:'+index+'"':'';
+  return '<span class="math-delimiter"'+cmd+'><span class="sr-only">'+side+'</span>'+
+    '<svg aria-hidden="true" viewBox="0 0 8 60" preserveAspectRatio="none"><path d="'+path+'"/></svg></span>';
+}
+const rootStem='<span class="root-stem"><span class="sr-only">√</span>'+
+  '<svg aria-hidden="true" viewBox="0 0 18 64" preserveAspectRatio="none"><path d="M0 50 L4 49 L8 62 L13 0.7 H18"/></svg></span>';
+
 export function mathHTML(source,cursor=null,selection=null,scope=null) {
   source=source.replace(/\b[a-z][a-z0-9]+(?=\s*\()/gi,s=>commandCase.get(s.toLowerCase())??s);
-  const live=cursor!==null, forms=fields(source);
+  const live=cursor!==null, pairs=groups(source), forms=fields(source,pairs);
   if (!live) {
     const sides=quotient(source);
     if (sides) {
@@ -348,6 +360,15 @@ export function mathHTML(source,cursor=null,selection=null,scope=null) {
     if([scope.functions,scope.vars,scope.collections].some(dict=>dict && Object.hasOwn(dict,id)))
       for(let n=0;n<id.length;n++) italic.add(token.index+n);
   }
+  // A range crossing one bracket still needs an unbroken selection mark.
+  // Scale only complete groups containing a two-dimensional field.
+  const fences=new Map();
+  const tall=[...forms.values()].filter(f=>f.kind!=='^' && f.kind!=='dms');
+  if(tall.length) for(const [i,{end,close}] of pairs){
+    if(close!==')' || forms.has(i))continue;
+    if(selection && ((selection[0]<=i && i<selection[1]) !== (selection[0]<end && end<=selection[1])))continue;
+    if(tall.some(f=>f.start>i && f.end<end))fences.set(i,end);
+  }
   const at=i=>cursor===i?caret:'';
   const point=(i,content)=>live?`<span data-cmd="cursor:${i}">${content}</span>`:content;
   function range(from,to,depth,markedParent=false) {
@@ -358,6 +379,14 @@ export function mathHTML(source,cursor=null,selection=null,scope=null) {
         const next=selection[0]<=i && (structured?form.end:i+1)<=selection[1];
         if(next!==marked)html+=next?'<mark>':'</mark>';
         marked=next;
+      }
+      const end=fences.get(i);
+      if(!structured && end!==undefined && end<=to && depth<12){
+        const inner=range(i+1,end-1,depth+1,markedParent||marked);
+        html+=at(i)+'<span class="math-fenced">'+delimiter('(',i,live)+
+          '<span>'+inner+at(end-1)+'</span>'+delimiter(')',end-1,live)+'</span>';
+        i=end;
+        continue;
       }
       if (structured) {
         if (!form.loose) html+=at(i);
@@ -403,7 +432,11 @@ export function mathHTML(source,cursor=null,selection=null,scope=null) {
           html+=`<span class="diff"><span class="ratio"><span>d${superscript}</span><span>d${b}${exponent}</span></span>(${a})${point?'<span class="at-value"><sub>'+copy(1)+'='+c+'</sub></span>':''}</span>`;
         }
         else if (symbols[form.kind]) html+=symbols[form.kind]+'('+a+', '+b+')';
-        else html+=`<span class="radical">${b?'<sup>'+b+'</sup>':form.kind==='cbrt'?'<sup>3</sup>':''}√<span>${a}</span></span>`;
+        else {
+          const rank=b?'<sup>'+b+'</sup>':form.kind==='cbrt'?'<sup>3</sup>':'';
+          const tallRoot=/class="(?:ratio|math-matrix|math-system|bounded|diff)\b/.test(a);
+          html+='<span class="radical'+(tallRoot?' tall-root':'')+'">'+rank+(tallRoot?rootStem:'√')+'<span>'+a+'</span></span>';
+        }
         i=form.end;
         continue;
       }

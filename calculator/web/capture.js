@@ -35,6 +35,12 @@ function cloneScreen(root) {
     if (source.tagName === 'TEXTAREA') target.textContent = source.value;
     // A resolved flex auto-margin is a pixel value. The slightest rounding
     // error in the SVG can wrap the answer onto the next history row.
+    if (source.matches('.history > :is(output,span)')) {
+      // Browser scrollbars are drawn differently in a foreignObject.
+      // A rounded line box can add a scroll track over a superscript.
+      // Keep the crop only for rows that actually scroll on the LCD.
+      target.style.overflow=source.scrollWidth>source.clientWidth+1?'hidden':'visible';
+    }
     if (source.matches('.history > output')) {
       target.style.marginLeft='auto';
       target.style.marginInlineStart='auto';

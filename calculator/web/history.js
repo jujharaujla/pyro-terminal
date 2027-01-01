@@ -119,7 +119,7 @@ export class History {
     if (!tape) return;
     const paper=tape.parentElement, rail=paper.querySelector('.history-rail');
     const track=rail.children[1], thumb=track.firstElementChild;
-    const longRows=tape.querySelectorAll('.history > :is(output,span):has(.math-grid)');
+    const longRows=tape.querySelectorAll('.history > :is(output,span):has(.math-grid,.math-fenced,.tall-root)');
     const position=()=>{
       const max=tape.scrollHeight-tape.clientHeight;
       if (max<=0) {

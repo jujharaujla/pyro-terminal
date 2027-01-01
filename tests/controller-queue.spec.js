@@ -38,6 +38,8 @@ for(const detached of [false,true])test('rapid formulas stay ordered on the '+(d
   await keypad.locator('#keys [data-key="Control"]').click();
   await input.press('Enter');
   await expect(lcd('output').last()).toHaveText('0.8888888889');
+  await expect(keypad.locator('#feedback')).toBeHidden({timeout:1200});
+  await expect(keypad.locator('#feedback')).toBeEmpty();
   await expect(keypad.locator('#keys [data-key="Control"]')).toHaveAttribute('aria-pressed','false');
   if(detached)await keypad.close();
 });
@@ -68,4 +70,39 @@ test('Select All replaces the active editor without changing another view',async
   await expect(lcd('.entry mark')).toHaveText('64');
   await key('7','Enter');
   await expect(lcd('output').last()).toHaveText('7');
+});
+
+for(const detached of [false,true])test('closing an LCD prompt releases the '+(detached?'pop-out':'Studio')+' keypad immediately',async({page:p})=>{
+  await p.goto('./#controller');
+  const lcd=s=>p.frameLocator('iframe').locator(s);
+  await expect(p.locator('#pair-state')).toHaveText('Connected');
+  let pad=p;
+  if(detached){
+    const popup=p.waitForEvent('popup');
+    await p.locator('#detach').click();
+    pad=await popup;
+    await expect(pad.locator('#pair-state')).toHaveText('Connected');
+  }
+  const key=async(...list)=>{for(const k of list)await pad.locator('#keys [data-key="'+k+'"]').click()};
+  await key('3','7','+','5','Enter','menu','1','5');
+  await expect(lcd('#dialog-title')).toHaveText('Clear history?');
+  await expect(pad.locator('#pair-state')).toContainText('dialog');
+  const feedback=pad.locator('#feedback');
+  await key('Enter');
+  await expect(feedback).toBeVisible();
+  await expect(feedback).toContainText('dialog');
+  await key('Control');
+  await expect(pad.locator('[data-key=Control]')).toHaveAttribute('aria-pressed','false',{timeout:1000});
+  await pad.locator('#formula').fill('6*8');
+  await pad.locator('#evaluate').click();
+  await expect(pad.locator('#formula')).toHaveValue('6*8');
+  await expect(lcd('output')).toHaveText('42');
+  await lcd('#close-dialog').click();
+  await expect(pad.locator('#pair-state')).toHaveText('Connected');
+  await expect(feedback).toBeHidden({timeout:1200});
+  await expect(feedback).toBeEmpty();
+  await pad.locator('#evaluate').click();
+  await expect(lcd('output')).toHaveText(['42','48']);
+  await expect(feedback).toBeHidden();
+  if(detached)await pad.close();
 });

@@ -9,7 +9,10 @@ export const sampleCount = W + 1;
 // The LCD reserves 27 rows for the header. Keep graph and trace coordinates
 // independent of CSS zoom, the table split and rounded browser pixel sizes.
 export const plotHeight=213;
-export const graphHeight=g=>g.height||g.width*plotHeight/W;
+// The edge pixels are both visible. A 320 × 213 window spans 319
+// horizontal and 212 vertical intervals between their centers. Using
+// these extents gives ±6.65 on the default scale, even with a table open.
+export const graphHeight=(g,rows=plotHeight)=>g.height||g.width*(rows-1)/(W-1);
 const label = (x,y,t,anchor='start') => `<text x="${x}" y="${y}" fill="#101010" text-anchor="${anchor}" font-family="Handheld,Arial,sans-serif" font-size="9.4" stroke="white" stroke-width="2" paint-order="stroke">${t}</text>`;
 export const coord = (graph,i) => graph.cx + graph.width * (i-W/2)/W;
 
@@ -22,7 +25,7 @@ export function graphSVG(graph, curves, trace, marker=null, height=181, relation
   const inset=10;
   const H=clamp(height,42,1180);
   const scale=W/graph.width;
-  const h=graph.height||graph.width*H/N, vscale=H/h;
+  const h=graphHeight(graph,H), vscale=H/h;
   const x0=W/2-graph.cx*scale, y0=H/2+graph.cy*vscale;
   const tick=(span,step)=>{
     if (step>0) return Math.max(span/120,step);
@@ -43,12 +46,12 @@ export function graphSVG(graph, curves, trace, marker=null, height=181, relation
     const x=+(x0+vx*scale).toFixed(1),y=+(y0-vy*vscale).toFixed(1);
     if (x>=0&&x<=W&&vx!==0) {
       if (graph.grid) grid+=`M${x} 0V${H}`;
-      if (yVisible && graph.axes!==false) axes+=`M${x} ${y0-2.5}v5`;
+      if (yVisible && graph.axes!==false) axes+=`M${x} ${y0-1.55}v3.1`;
       if (tickLabels && yVisible && vx===stepX && x<W-17) labels+=label(x,clamp(y0+12,10,H-2),format(vx,4),'middle');
     }
     if (y>=0&&y<=H&&vy!==0) {
       if (graph.grid) grid+=`M0 ${y}H${W}`;
-      if (xVisible && graph.axes!==false) axes+=`M${x0-2.5} ${y}h5`;
+      if (xVisible && graph.axes!==false) axes+=`M${x0-1.55} ${y}h3.1`;
       if (tickLabels && xVisible && vy===stepY && y>12 && y<H-14) labels+=label(clamp(x0-5,20,W-4),y+3,format(vy,4),'end');
     }
   }
@@ -248,7 +251,7 @@ export function graphSVG(graph, curves, trace, marker=null, height=181, relation
     else paths+=`<path d="M${x} 0V${H}" stroke="#555" stroke-dasharray="3 2"/>`;
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Graph of the active functions">
-    <rect width="${W}" height="${H}" fill="white"/>
+    <rect width="${W}" height="${H}" fill="#fefefe"/>
     <g fill="none" stroke-linejoin="round" stroke-linecap="round">
       <path stroke="#dbe0e5" stroke-width=".8" d="${grid}"/>
       <path stroke="#080808" stroke-width=".92" d="${axes}"/>${paths}

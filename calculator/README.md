@@ -32,6 +32,16 @@ See the [CX II handheld guide](https://education.ti.com/-/media/TI-Nspire_CXII-H
 - **Help → Beam Grove** and **Number Hop** run in the original built-in ARM program. Esc returns to unfinished work. [Native sample source and controls](firmware/samples/README.md).
 - **Scratchpad** now saves calculations and graphs into a document with **doc → A**. Use **doc → B** to clear Scratchpad. Type `nSolve(3x-7=5x-1,x)` for a numerical solution.
 
+## Scratchpad layout checks
+
+The [CX II guide, printed pages 19–22](https://education.ti.com/-/media/TI-Nspire_CXII-HH_Guidebook_EN.pdf#page=23) provides examples for these checks.
+
+- Type `approx((2^8*12)/(42))` and press Enter. With ten significant digits the result is `73.14285714`. Press **Up**, then **Shift+Left** to select the stacked fraction. Press **Enter** twice to calculate just that part as `512/7`.
+- Type `sqrt((9)/(16))` in Calculate. The square root extends across both fields. The result in Auto is `3/4`.
+- Start a fresh Graph page with `x` and press **Ctrl+T**. The graph keeps the original window from −10 to 10 horizontally, with vertical labels ±6.65. The first five rows show x and f1(x) from zero through four.
+
+These examples check selected workflows. The browser renders its own fonts, icons and screen elements. An exact match to a physical device has not been established.
+
 ## Graphs and storage
 
 - **Graph Trace** accepts a typed x value, including expressions such as `1/2`. Use **Menu → 5 → 1**, press Enter to jump and Enter again to leave a point. Click a point to remove it. Type lower and upper bounds during graph analysis.
